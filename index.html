@@ -1,0 +1,2562 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Pendaftaran Bimbel Online - RSTC x TUtor Bimbel</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        skybrand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                        },
+                        sunbrand: {
+                            50: '#fefce8',
+                            100: '#fef9c3',
+                            200: '#fef08a',
+                            300: '#fde047',
+                            400: '#facc15',
+                            500: '#eab308',
+                            600: '#ca8a04',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- jsPDF & jsPDF-AutoTable for direct PDF export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        /* Smooth scrolling and mobile tap highlight removal */
+        html {
+            scroll-behavior: smooth;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #f8fafc;
+            background-image:
+                radial-gradient(circle at 10% 10%, rgba(186, 230, 253, 0.45) 0%, transparent 40%),
+                radial-gradient(circle at 90% 15%, rgba(254, 240, 138, 0.4) 0%, transparent 38%);
+            background-attachment: fixed;
+        }
+
+        /* Prevent iOS Safari zoom on input focus by ensuring minimum 16px on mobile */
+        @media (max-width: 640px) {
+            input, select, textarea {
+                font-size: 16px !important;
+            }
+        }
+
+        /* Custom sleek scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+
+        /* Subtle entrance animation */
+        .fade-slide-in {
+            animation: fadeSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 antialiased flex flex-col">
+
+    <!-- ========================================================= -->
+    <!-- TOAST NOTIFICATION CONTAINER (Replaces native alert())    -->
+    <!-- ========================================================= -->
+    <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
+
+    <!-- ========================================================= -->
+    <!-- PUBLIC REGISTRATION PORTAL                                -->
+    <!-- ========================================================= -->
+    <div id="publicView" class="flex-1 flex flex-col">
+        <!-- Header Banner -->
+        <header class="w-full bg-white/90 backdrop-blur-md border-b border-skybrand-100 sticky top-0 z-30 shadow-sm">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <!-- Brand Icon -->
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-skybrand-400 to-skybrand-600 flex items-center justify-center shadow-md shadow-skybrand-200 flex-shrink-0">
+                        <svg class="w-6 h-6 text-sunbrand-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 id="headerBrandTitle" class="font-display font-extrabold text-lg sm:text-xl text-slate-900 truncate tracking-tight">
+                            RSTC x TUtor Bimbel
+                        </h1>
+                        <p id="headerBrandSubtitle" class="text-xs sm:text-sm text-skybrand-700 font-medium truncate">
+                            Portal Pendaftaran Bimbel Online Resmi
+                        </p>
+                    </div>
+                </div>
+                <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sunbrand-100 border border-sunbrand-300 text-amber-900 text-xs font-semibold flex-shrink-0">
+                    <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                    Pendaftaran Dibuka
+                </span>
+            </div>
+        </header>
+
+        <!-- Main Content Container -->
+        <main class="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10 pb-24">
+
+            <!-- FORMULIR PENDAFTARAN SECTION -->
+            <section id="registrationFormSection" class="fade-slide-in">
+                <!-- Hero Intro Card -->
+                <div class="bg-gradient-to-r from-skybrand-500 via-skybrand-600 to-skybrand-500 rounded-2xl p-5 sm:p-7 text-white shadow-lg shadow-skybrand-200/70 mb-6 relative overflow-hidden">
+                    <div class="absolute -right-8 -top-8 w-36 h-36 bg-sunbrand-300/25 rounded-full blur-xl pointer-events-none"></div>
+                    <div class="absolute right-6 bottom-2 w-20 h-20 bg-white/10 rounded-full pointer-events-none"></div>
+                    <div class="relative z-10">
+                        <span class="inline-block px-3 py-1 rounded-full bg-sunbrand-300 text-slate-900 text-xs font-bold uppercase tracking-wider mb-3 shadow-sm">
+                            Formulir Siswa Baru
+                        </span>
+                        <h2 class="font-display text-xl sm:text-2xl font-extrabold leading-snug mb-1.5">
+                            Lengkapi Data Pendaftaran Anda
+                        </h2>
+                        <p class="text-skybrand-50 text-sm sm:text-base max-w-xl">
+                            Isi identitas dengan benar, pilih paket yang tersedia, dan ikuti instruksi jalur pendaftaran yang dipilih.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Registration Form -->
+                <form id="registrationForm" novalidate class="space-y-6">
+                    <!-- Step 1: Identitas Pendaftar -->
+                    <div class="bg-white rounded-2xl border border-skybrand-100 shadow-sm p-5 sm:p-7 space-y-5">
+                        <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-skybrand-100 text-skybrand-700 font-bold text-sm flex items-center justify-center">1</span>
+                            <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Data Diri Pendaftar</h3>
+                        </div>
+
+                        <!-- Nama Pendaftar -->
+                        <div>
+                            <label for="regName" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                Nama Lengkap Pendaftar <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="text" id="regName" name="regName" required placeholder="Contoh: Ahmad Rizky Pratama"
+                                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-skybrand-500 focus:ring-4 focus:ring-skybrand-100 outline-none transition text-slate-800 placeholder-slate-400">
+                        </div>
+
+                        <!-- Nomor WA Pendaftar -->
+                        <div>
+                            <label for="regWa" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                Nomor WhatsApp Aktif (Awalan 08) <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <input type="tel" id="regWa" name="regWa" inputmode="numeric" required placeholder="081234567890"
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-skybrand-500 focus:ring-4 focus:ring-skybrand-100 outline-none transition text-slate-800 placeholder-slate-400">
+                            </div>
+                            <p class="mt-1.5 text-xs text-slate-500 flex items-center gap-1">
+                                <svg class="w-3.5 h-3.5 text-skybrand-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                Wajib diawali angka <strong>08</strong> (Contoh: 0852xxxxxxxx). Akun siswa akan dikirim ke nomor ini.
+                            </p>
+                        </div>
+
+                        <!-- Alamat -->
+                        <div>
+                            <label for="regAddress" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                Alamat Lengkap <span class="text-rose-500">*</span>
+                            </label>
+                            <textarea id="regAddress" name="regAddress" rows="3" required placeholder="Contoh: Jl. Merdeka No. 12, Kec. Sukamaju, Kota Bandung"
+                                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-skybrand-500 focus:ring-4 focus:ring-skybrand-100 outline-none transition text-slate-800 placeholder-slate-400 resize-y"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Paket Bimbel -->
+                    <div class="bg-white rounded-2xl border border-skybrand-100 shadow-sm p-5 sm:p-7 space-y-4">
+                        <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-skybrand-100 text-skybrand-700 font-bold text-sm flex items-center justify-center">2</span>
+                            <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Pilih Paket Bimbel</h3>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">
+                                Paket Bimbel yang Tersedia <span class="text-rose-500">*</span>
+                            </label>
+                            <div id="packageCardsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <!-- Rendered dynamically from Admin Settings -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Pilihan Jalur Pendaftaran (Single Choice) -->
+                    <div class="bg-white rounded-2xl border border-skybrand-100 shadow-sm p-5 sm:p-7 space-y-5">
+                        <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3.5">
+                            <span class="w-7 h-7 rounded-lg bg-sunbrand-200 text-amber-900 font-bold text-sm flex items-center justify-center">3</span>
+                            <div>
+                                <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Pilih Jalur Pendaftaran</h3>
+                                <p class="text-xs text-slate-500">Hanya dapat memilih salah satu pilihan di bawah ini</p>
+                            </div>
+                        </div>
+
+                        <!-- Radio Checklist Options -->
+                        <div id="pathwayOptionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <!-- Rendered dynamically from Admin Settings -->
+                        </div>
+
+                        <!-- Dynamic Requirements & Image Upload Fields -->
+                        <div id="pathwayDetailsBox" class="hidden fade-slide-in rounded-2xl bg-skybrand-50/70 border border-skybrand-200 p-4 sm:p-5 space-y-5">
+                            <!-- Requirements List -->
+                            <div>
+                                <div class="flex items-center gap-2 mb-2.5">
+                                    <span class="p-1.5 rounded-lg bg-sunbrand-200 text-amber-900">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    </span>
+                                    <h4 class="font-display font-bold text-slate-900 text-sm sm:text-base" id="pathwayReqTitle">
+                                        Persyaratan yang Harus Dipenuhi
+                                    </h4>
+                                </div>
+                                <ol id="pathwayReqList" class="space-y-2 text-sm text-slate-700 bg-white rounded-xl p-4 border border-skybrand-100">
+                                    <!-- Dynamic list items -->
+                                </ol>
+                            </div>
+
+                            <!-- Image Upload Fields -->
+                            <div id="pathwayUploadWrapper" class="space-y-4">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <h4 class="font-display font-bold text-slate-900 text-sm sm:text-base">
+                                        Upload Bukti Persyaratan
+                                    </h4>
+                                    <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-white border border-skybrand-200 text-skybrand-700">
+                                        Format JPG/PNG • Kompres Otomatis
+                                    </span>
+                                </div>
+                                <div id="pathwayUploadSlotsContainer" class="grid grid-cols-1 gap-4">
+                                    <!-- Dynamic file inputs -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="pt-2">
+                        <button type="submit" id="submitRegBtn"
+                            class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-skybrand-500 to-skybrand-600 hover:from-skybrand-600 hover:to-skybrand-700 active:scale-[0.99] text-white font-display font-bold text-base sm:text-lg shadow-lg shadow-skybrand-200 transition flex items-center justify-center gap-2.5">
+                            <span>Kirim Pendaftaran Sekarang</span>
+                            <svg class="w-5 h-5 text-sunbrand-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- PENDAFTARAN BERHASIL SECTION -->
+            <section id="successSection" class="hidden fade-slide-in">
+                <div class="bg-white rounded-3xl border border-skybrand-100 shadow-xl shadow-skybrand-100/60 p-6 sm:p-10 text-center space-y-6">
+                    <!-- Success Icon -->
+                    <div class="w-20 h-20 rounded-full bg-gradient-to-br from-sunbrand-200 to-sunbrand-400 mx-auto flex items-center justify-center shadow-lg shadow-sunbrand-200">
+                        <svg class="w-10 h-10 text-slate-900" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                        </svg>
+                    </div>
+
+                    <div class="space-y-2">
+                        <span class="inline-block px-3.5 py-1 rounded-full bg-skybrand-100 text-skybrand-700 text-xs font-bold uppercase tracking-wider">
+                            Registrasi Terkirim
+                        </span>
+                        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">
+                            Pendaftaran Anda Berhasil!
+                        </h2>
+                        <p class="text-slate-600 text-sm sm:text-base max-w-md mx-auto">
+                            Data pendaftaran Anda telah kami terima dan masuk ke database sistem admin secara real-time untuk segera diproses.
+                        </p>
+                    </div>
+
+                    <!-- Submitted Summary -->
+                    <div id="successSummaryCard" class="bg-skybrand-50/70 border border-skybrand-100 rounded-2xl p-4 sm:p-5 text-left max-w-md mx-auto space-y-2 text-sm">
+                        <!-- Filled dynamically -->
+                    </div>
+
+                    <!-- Confirmation Question -->
+                    <div class="bg-sunbrand-50 border border-sunbrand-300 rounded-2xl p-5 max-w-md mx-auto space-y-4">
+                        <p class="font-display font-bold text-slate-900 text-base sm:text-lg">
+                            Apakah Anda ingin konfirmasi dengan admin sekarang?
+                        </p>
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <button type="button" id="btnBackToForm"
+                                class="flex-1 py-3.5 px-4 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold text-sm transition active:scale-[0.98]">
+                                Tidak, Kembali ke Formulir
+                            </button>
+                            <button type="button" id="btnConfirmAdminWa"
+                                class="flex-1 py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-200 transition flex items-center justify-center gap-2 active:scale-[0.98]">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.031-1.313-5-4.375-5.156-4.578-.156-.203-1.234-1.641-1.234-3.125s.781-2.219 1.063-2.516c.281-.297.609-.375.813-.375.203 0 .406 0 .578.016.188.016.438-.078.688.531.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.156.328-.313.5-.156.172-.328.391-.469.516-.156.156-.313.328-.141.641.172.313.781 1.281 1.672 2.078 1.156 1.031 2.125 1.344 2.438 1.5.313.156.484.125.672-.078.188-.203.781-.906.984-1.219.203-.313.406-.266.688-.156.281.109 1.797.844 2.109 1 .313.156.516.234.594.359.078.125.078.734-.172 1.438z"/></svg>
+                                Ya, Konfirmasi WhatsApp
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- SMALL FLOATING ADMIN BUTTON (Bottom-Right Corner)         -->
+    <!-- ========================================================= -->
+    <button type="button" id="adminTriggerBtn" title="Pengaturan & Panel Admin"
+        class="fixed bottom-4 right-4 z-40 inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-white/95 backdrop-blur border border-skybrand-200 shadow-lg hover:shadow-xl text-slate-600 hover:text-skybrand-700 text-xs font-semibold transition active:scale-95">
+        <svg class="w-3.5 h-3.5 text-skybrand-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+        </svg>
+        <span>Admin</span>
+    </button>
+
+    <!-- ========================================================= -->
+    <!-- ADMIN DASHBOARD VIEW                                      -->
+    <!-- ========================================================= -->
+    <div id="adminView" class="hidden min-h-screen flex flex-col bg-slate-50">
+        <!-- Admin Top Bar -->
+        <header class="bg-white border-b border-skybrand-100 sticky top-0 z-30 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-skybrand-500 to-skybrand-600 text-sunbrand-300 flex items-center justify-center font-bold shadow-sm">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    </div>
+                    <div>
+                        <h1 class="font-display font-extrabold text-base sm:text-lg text-slate-900">Panel Admin — <span id="adminBrandBadge" class="text-skybrand-600">RSTC x TUtor Bimbel</span></h1>
+                        <p class="text-xs text-slate-500">Kelola pendaftar, kuota paket, verifikasi WA, arsip PDF & pengaturan sistem (Firebase Real-Time)</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="btnBackToPublic"
+                        class="px-3.5 py-2 rounded-xl bg-skybrand-50 hover:bg-skybrand-100 text-skybrand-700 font-semibold text-xs sm:text-sm transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                        <span>Lihat Formulir</span>
+                    </button>
+                    <button type="button" id="btnAdminLogout"
+                        class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold text-xs sm:text-sm transition">
+                        Keluar
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Admin Body -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+            <!-- STATISTIK PELAMAR -->
+            <section class="space-y-3">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <div class="bg-white rounded-2xl border border-skybrand-100 p-4 shadow-sm">
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Total Pendaftar</p>
+                        <p id="statTotal" class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0</p>
+                        <p class="text-xs text-skybrand-600 mt-1 font-medium">Semua data masuk</p>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-sunbrand-200 p-4 shadow-sm">
+                        <p class="text-xs font-semibold text-amber-700 uppercase tracking-wide">Menunggu Verifikasi</p>
+                        <p id="statPending" class="font-display text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">0</p>
+                        <p class="text-xs text-amber-700/80 mt-1 font-medium">Perlu diperiksa admin</p>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-sm">
+                        <p class="text-xs font-semibold text-emerald-700 uppercase tracking-wide">Sudah Diverifikasi</p>
+                        <p id="statVerified" class="font-display text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">0</p>
+                        <p class="text-xs text-emerald-700/80 mt-1 font-medium">Masuk arsip digital</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-skybrand-500 to-skybrand-600 rounded-2xl p-4 shadow-sm text-white">
+                        <p class="text-xs font-semibold text-skybrand-100 uppercase tracking-wide">Rasio Jalur</p>
+                        <div id="statPathwayBreakdown" class="mt-1.5 space-y-1 text-xs font-medium">
+                            <!-- Filled dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mini Statistik & Kuota Per Paket -->
+                <div class="bg-white rounded-2xl border border-skybrand-100 p-4 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                        <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Statistik & Kuota Peminat per Paket</h3>
+                        <span id="statTopPackage" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sunbrand-100 text-amber-900"></span>
+                    </div>
+                    <div id="statPackageBars" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ADMIN NAVIGATION TABS -->
+            <div class="flex flex-wrap gap-2 bg-white p-1.5 rounded-2xl border border-skybrand-100 shadow-sm w-full sm:w-fit">
+                <button type="button" data-admin-tab="pending"
+                    class="admin-tab-btn flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-skybrand-500 text-white shadow-sm">
+                    <span>Pendaftar Masuk</span>
+                    <span id="badgePendingCount" class="px-2 py-0.5 rounded-full text-xs bg-sunbrand-300 text-slate-900">0</span>
+                </button>
+                <button type="button" data-admin-tab="verified"
+                    class="admin-tab-btn flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-skybrand-50">
+                    <span>Arsip Terverifikasi</span>
+                    <span id="badgeVerifiedCount" class="px-2 py-0.5 rounded-full text-xs bg-emerald-100 text-emerald-700">0</span>
+                </button>
+                <button type="button" data-admin-tab="settings"
+                    class="admin-tab-btn flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-skybrand-50">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <span>Pengaturan Admin</span>
+                </button>
+            </div>
+
+            <!-- ===================================================== -->
+            <!-- TAB 1: PENDAFTAR MASUK (PENDING)                      -->
+            <!-- ===================================================== -->
+            <section id="tabPending" class="admin-tab-panel space-y-4">
+                <div class="bg-white rounded-2xl border border-skybrand-100 shadow-sm p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-display font-bold text-lg text-slate-900">Daftar Pendaftar Baru</h2>
+                            <p class="text-xs text-slate-500">Pendaftar terbaru otomatis berada di baris paling atas secara real-time.</p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                            <input type="text" id="searchPending" placeholder="Cari nama, WA, atau paket..."
+                                class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:border-skybrand-500 focus:ring-2 focus:ring-skybrand-100 outline-none w-full sm:w-64">
+                        </div>
+                    </div>
+
+                    <!-- Responsive Table -->
+                    <div class="overflow-x-auto rounded-xl border border-slate-200">
+                        <table class="w-full text-left border-collapse min-w-[760px]">
+                            <thead>
+                                <tr class="bg-skybrand-50 text-skybrand-900 text-xs uppercase tracking-wider font-bold border-b border-skybrand-100">
+                                    <th class="py-3.5 px-4">Waktu & Nama</th>
+                                    <th class="py-3.5 px-4">Alamat</th>
+                                    <th class="py-3.5 px-4">Paket Bimbel</th>
+                                    <th class="py-3.5 px-4">Pilihan Daftar</th>
+                                    <th class="py-3.5 px-4">Bukti Gambar</th>
+                                    <th class="py-3.5 px-4 text-right">Aksi / Verifikasi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pendingTableBody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Rows injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================== -->
+            <!-- TAB 2: ARSIP TERVERIFIKASI                            -->
+            <!-- ===================================================== -->
+            <section id="tabVerified" class="admin-tab-panel hidden space-y-4">
+                <div class="bg-white rounded-2xl border border-skybrand-100 shadow-sm p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-display font-bold text-lg text-slate-900">Arsip Digital Siswa Terverifikasi</h2>
+                            <p class="text-xs text-slate-500">Berisi pendaftar yang telah diverifikasi dan dikirimkan akun belajar.</p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-2.5 flex-wrap">
+                            <input type="text" id="searchVerified" placeholder="Cari di arsip..."
+                                class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-skybrand-500 focus:ring-2 focus:ring-skybrand-100 outline-none w-full sm:w-56">
+                            <button type="button" id="btnExportPdf"
+                                class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-sunbrand-400 to-sunbrand-500 hover:from-sunbrand-500 hover:to-amber-500 text-slate-900 font-bold text-sm shadow-sm transition flex items-center justify-center gap-2 active:scale-[0.98]">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                <span>Download Rekap PDF</span>
+                            </button>
+                            <button type="button" id="btnDeleteAllVerified"
+                                class="px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2 active:scale-[0.98]">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                <span>Hapus Semua Terverifikasi</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Responsive Table -->
+                    <div class="overflow-x-auto rounded-xl border border-slate-200">
+                        <table class="w-full text-left border-collapse min-w-[820px]">
+                            <thead>
+                                <tr class="bg-emerald-50 text-emerald-900 text-xs uppercase tracking-wider font-bold border-b border-emerald-100">
+                                    <th class="py-3.5 px-4">Nama & WA</th>
+                                    <th class="py-3.5 px-4">Alamat</th>
+                                    <th class="py-3.5 px-4">Paket & Jalur</th>
+                                    <th class="py-3.5 px-4">Akun & Password Siswa</th>
+                                    <th class="py-3.5 px-4">Bukti</th>
+                                    <th class="py-3.5 px-4 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="verifiedTableBody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Rows injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================== -->
+            <!-- TAB 3: PENGATURAN ADMIN                               -->
+            <!-- ===================================================== -->
+            <section id="tabSettings" class="admin-tab-panel hidden space-y-6">
+                <!-- Card 1: Identitas Website & Keamanan -->
+                <div class="bg-white rounded-2xl border border-skybrand-100 shadow-sm p-5 sm:p-6 space-y-5">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h3 class="font-display font-bold text-lg text-slate-900">Identitas Bimbel, WhatsApp Admin & Keamanan</h3>
+                        <p class="text-xs text-slate-500">Ubah judul header di halaman utama, nomor WhatsApp tujuan konfirmasi, serta password admin.</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Judul Header Utama</label>
+                            <input type="text" id="setBrandTitle" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-skybrand-500 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Subjudul Header</label>
+                            <input type="text" id="setBrandSubtitle" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-skybrand-500 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nomor WhatsApp Admin (Contoh: 08123456789)</label>
+                            <input type="tel" id="setAdminWa" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-skybrand-500 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Password Login Admin</label>
+                            <input type="text" id="setAdminPass" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-skybrand-500 outline-none text-sm">
+                        </div>
+                    </div>
+                    <div class="flex justify-end">
+                        <button type="button" id="btnSaveGeneralSettings"
+                            class="px-5 py-2.5 rounded-xl bg-skybrand-500 hover:bg-skybrand-600 text-white font-bold text-sm shadow-sm transition">
+                            Simpan Identitas & Keamanan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card 2: Pengaturan Keterangan Pesan WhatsApp -->
+                <div class="bg-white rounded-2xl border border-skybrand-100 shadow-sm p-5 sm:p-6 space-y-5">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h3 class="font-display font-bold text-lg text-slate-900">Edit Keterangan Pesan WhatsApp</h3>
+                        <p class="text-xs text-slate-500">Atur teks otomatis saat pendaftar konfirmasi ke WhatsApp admin dan saat admin mengirimkan akun ke nomor pendaftar.</p>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                        <div class="space-y-2">
+                            <label for="setWaConfirmTemplate" class="block text-sm font-semibold text-slate-700">
+                                Keterangan Saat Pendaftar Konfirmasi ke WA Admin
+                            </label>
+                            <textarea id="setWaConfirmTemplate" rows="6"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-skybrand-500 outline-none text-sm leading-relaxed resize-y"></textarea>
+                            <p class="text-[11px] text-slate-500 leading-relaxed">
+                                Variabel tersedia: <code class="px-1 py-0.5 bg-slate-100 rounded text-skybrand-700 font-semibold">{nama}</code>,
+                                <code class="px-1 py-0.5 bg-slate-100 rounded text-skybrand-700 font-semibold">{paket}</code>,
+                                <code class="px-1 py-0.5 bg-slate-100 rounded text-skybrand-700 font-semibold">{jalur}</code>,
+                                <code class="px-1 py-0.5 bg-slate-100 rounded text-skybrand-700 font-semibold">{wa}</code>,
+                                <code class="px-1 py-0.5 bg-slate-100 rounded text-skybrand-700 font-semibold">{alamat}</code>,
+                                <code class="px-1 py-0.5 bg-slate-100 rounded text-skybrand-700 font-semibold">{brand}</code>
+                            </p>
+                        </div>
+                        <div class="space-y-2">
+                            <label for="setWaAccountTemplate" class="block text-sm font-semibold text-slate-700">
+                                Keterangan Saat Admin Memberikan Akun ke WA Pendaftar
+                            </label>
+                            <textarea id="setWaAccountTemplate" rows="6"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-skybrand-500 outline-none text-sm leading-relaxed resize-y"></textarea>
+                            <p class="text-[11px] text-slate-500 leading-relaxed">
+                                Variabel tersedia: <code class="px-1 py-0.5 bg-slate-100 rounded text-emerald-700 font-semibold">{nama}</code>,
+                                <code class="px-1 py-0.5 bg-slate-100 rounded text-emerald-700 font-semibold">{brand}</code>,
+                                <code class="px-1 py-0.5 bg-slate-100 rounded text-emerald-700 font-semibold">{paket}</code>,
+                                <code class="px-1 py-0.5 bg-slate-100 rounded text-emerald-700 font-semibold">{jalur}</code>,
+                                <code class="px-1 py-0.5 bg-slate-100 rounded text-emerald-700 font-semibold">{username}</code>,
+                                <code class="px-1 py-0.5 bg-slate-100 rounded text-emerald-700 font-semibold">{password}</code>,
+                                <code class="px-1 py-0.5 bg-slate-100 rounded text-emerald-700 font-semibold">{wa}</code>,
+                                <code class="px-1 py-0.5 bg-slate-100 rounded text-emerald-700 font-semibold">{alamat}</code>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex justify-end">
+                        <button type="button" id="btnSaveWaTemplates"
+                            class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow-sm transition">
+                            Simpan Keterangan WhatsApp
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card 3: Kelola Paket Bimbel & Kuota -->
+                <div class="bg-white rounded-2xl border border-skybrand-100 shadow-sm p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-slate-900">Kelola Paket Bimbel & Kuota Pendaftar</h3>
+                            <p class="text-xs text-slate-500">Tambah/edit paket serta atur batas kuota pendaftar (isi <strong>0</strong> jika kuota tanpa batas). Jumlah kuota disembunyikan dari halaman pendaftaran publik.</p>
+                        </div>
+                        <button type="button" id="btnAddPackage"
+                            class="px-3.5 py-2 rounded-xl bg-sunbrand-300 hover:bg-sunbrand-400 text-slate-900 font-bold text-xs sm:text-sm transition">
+                            + Tambah Paket
+                        </button>
+                    </div>
+                    <div id="settingsPackagesList" class="space-y-3">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- Card 4: Kelola Jalur Pendaftaran (Gratis / Berbayar / Tambahan) -->
+                <div class="bg-white rounded-2xl border border-skybrand-100 shadow-sm p-5 sm:p-6 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-slate-900">Kelola Pilihan Pendaftaran, Persyaratan & Kolom Upload</h3>
+                            <p class="text-xs text-slate-500">Tambah atau kurangi pilihan jalur (Daftar Gratis, Daftar Berbayar, dll), edit persyaratan, serta tambah/kurangi kolom input gambar.</p>
+                        </div>
+                        <button type="button" id="btnAddPathway"
+                            class="px-3.5 py-2 rounded-xl bg-skybrand-500 hover:bg-skybrand-600 text-white font-bold text-xs sm:text-sm transition">
+                            + Tambah Pilihan Jalur
+                        </button>
+                    </div>
+
+                    <div id="settingsPathwaysList" class="space-y-5">
+                        <!-- Rendered dynamically -->
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                        <button type="button" id="btnResetDefaults"
+                            class="px-4 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">
+                            Reset Pengaturan ke Awal
+                        </button>
+                        <button type="button" id="btnSaveAllConfig"
+                            class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-skybrand-500 to-skybrand-600 hover:from-skybrand-600 hover:to-skybrand-700 text-white font-bold text-sm shadow-md transition">
+                            Simpan Semua Perubahan Paket & Jalur
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODALS (In-Page Dialogs — No page navigation, No alert()) -->
+    <!-- ========================================================= -->
+
+    <!-- 1. Admin Login Modal -->
+    <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-skybrand-100 fade-slide-in space-y-5">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-skybrand-100 text-skybrand-700 flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-slate-900">Login Admin</h3>
+                </div>
+                <button type="button" onclick="closeModal('adminLoginModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <form id="adminLoginForm" class="space-y-4">
+                <div>
+                    <label for="adminPasswordInput" class="block text-sm font-semibold text-slate-700 mb-1.5">Masukkan Password Admin</label>
+                    <input type="password" id="adminPasswordInput" required placeholder="Password admin..."
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-skybrand-500 focus:ring-4 focus:ring-skybrand-100 outline-none text-slate-800">
+                </div>
+                <div class="flex gap-2.5">
+                    <button type="button" onclick="closeModal('adminLoginModal')"
+                        class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm hover:bg-slate-50">
+                        Batal
+                    </button>
+                    <button type="submit"
+                        class="flex-1 py-2.5 rounded-xl bg-skybrand-500 hover:bg-skybrand-600 text-white font-bold text-sm shadow-sm">
+                        Masuk
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. Image Lightbox Preview Modal (Stays on Admin Page, has Close button) -->
+    <div id="imagePreviewModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden fade-slide-in">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-skybrand-50/70">
+                <div>
+                    <h3 class="font-display font-bold text-base sm:text-lg text-slate-900" id="imgModalTitle">Bukti Pendaftaran</h3>
+                    <p class="text-xs text-slate-500" id="imgModalSubtitle"></p>
+                </div>
+                <button type="button" onclick="closeModal('imagePreviewModal')"
+                    class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    <span>Close</span>
+                </button>
+            </div>
+            <div id="imgModalBody" class="p-4 sm:p-6 overflow-y-auto space-y-5 bg-slate-50">
+                <!-- Images rendered dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Verify & Send Student Account Modal -->
+    <div id="verifyModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-skybrand-100 fade-slide-in space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                    <h3 class="font-display font-bold text-lg text-slate-900">Verifikasi & Beri Akun Siswa</h3>
+                    <p id="verifyApplicantSummary" class="text-xs text-skybrand-700 font-medium mt-0.5"></p>
+                </div>
+                <button type="button" onclick="closeModal('verifyModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <form id="verifyForm" class="space-y-4">
+                <input type="hidden" id="verifyRegId">
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="verifyUsername" class="text-sm font-semibold text-slate-700">Username / Akun Siswa <span class="text-rose-500">*</span></label>
+                        <button type="button" id="btnAutoGenCreds" class="text-xs font-semibold text-skybrand-600 hover:text-skybrand-700 underline">
+                            Buat Otomatis
+                        </button>
+                    </div>
+                    <input type="text" id="verifyUsername" required placeholder="Contoh: siswa_rstc01"
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-skybrand-500 focus:ring-2 focus:ring-skybrand-100 outline-none text-sm">
+                </div>
+                <div>
+                    <label for="verifyPassword" class="block text-sm font-semibold text-slate-700 mb-1.5">Password Siswa <span class="text-rose-500">*</span></label>
+                    <input type="text" id="verifyPassword" required placeholder="Contoh: RSTC2026"
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-skybrand-500 focus:ring-2 focus:ring-skybrand-100 outline-none text-sm">
+                </div>
+
+                <div class="pt-2 flex flex-col gap-2.5">
+                    <button type="submit" data-action="wa"
+                        class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2z"/></svg>
+                        <span>Verifikasi & Kirim Otomatis ke WA Pendaftar</span>
+                    </button>
+                    <button type="button" id="btnVerifyOnly"
+                        class="w-full py-2.5 px-4 rounded-xl bg-skybrand-50 hover:bg-skybrand-100 text-skybrand-700 font-semibold text-sm transition">
+                        Verifikasi & Arsipkan Saja (Tanpa Buka WA)
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. Custom Confirmation Modal (Replaces confirm()) -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 fade-slide-in space-y-4">
+            <h3 id="confirmModalTitle" class="font-display font-bold text-lg text-slate-900">Konfirmasi</h3>
+            <p id="confirmModalMessage" class="text-sm text-slate-600"></p>
+            <div class="flex gap-2.5 pt-2">
+                <button type="button" id="confirmCancelBtn"
+                    class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50">
+                    Batal
+                </button>
+                <button type="button" id="confirmOkBtn"
+                    class="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm shadow-sm">
+                    Ya, Lanjutkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- APPLICATION LOGIC (Firebase Real-Time + Compression + UI) -->
+    <!-- ========================================================= -->
+    <script type="module">
+        // Import Firebase SDKs
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            getDoc,
+            getDocs,
+            setDoc,
+            updateDoc,
+            deleteDoc,
+            onSnapshot,
+            query,
+            orderBy,
+            writeBatch
+        } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+        import {
+            getStorage,
+            ref as storageRef,
+            uploadBytes,
+            getDownloadURL,
+            deleteObject
+        } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
+
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyClXFOMWeeayZ0epwIPt8jQdv8fDo6GcN0",
+            authDomain: "paketdaftarbimbel.firebaseapp.com",
+            projectId: "paketdaftarbimbel",
+            storageBucket: "paketdaftarbimbel.firebasestorage.app",
+            messagingSenderId: "773944806641",
+            appId: "1:773944806641:web:04e201c2af9ae9b9bb6d50",
+            measurementId: "G-V630DDWL0F"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        let analytics = null;
+        try {
+            analytics = getAnalytics(app);
+        } catch (err) {
+            console.warn("Firebase Analytics tidak aktif di environment ini:", err);
+        }
+
+        const db = getFirestore(app);
+        const storage = getStorage(app);
+
+        // Structured Firebase References
+        const SETTINGS_DOC_REF = doc(db, "settings", "app_config");
+        const REGISTRATIONS_COL_REF = collection(db, "registrations");
+
+        /**
+         * DEFAULT APPLICATION CONFIGURATION
+         */
+        const DEFAULT_SETTINGS = {
+            brandTitle: "RSTC x TUtor Bimbel",
+            brandSubtitle: "Portal Pendaftaran Bimbel Online Resmi",
+            adminWa: "081234567890",
+            adminPassword: "2000",
+            waConfirmTemplate:
+`Halo Admin
+Saya {nama} telah mendaftar paket {paket}
+
+Mohon untuk segera dikonfirmasi
+
+Terima Kasih`,
+            waAccountTemplate:
+`Halo {nama},
+Selamat! Pendaftaran Anda di *{brand}* untuk *{paket}* ({jalur}) telah *TERVERIFIKASI*.
+
+Berikut adalah detail akun belajar Anda:
+Username / Akun: *{username}*
+Password: *{password}*
+
+Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
+            packages: [
+                {
+                    id: "pkg_tryout_skd",
+                    name: "Try Out AKBAR SKD CPNS",
+                    desc: "Simulasi CAT SKD CPNS (TWK, TIU, TKP) lengkap dengan ranking nasional & pembahasan soal.",
+                    quota: 100
+                }
+            ],
+            pathways: [
+                {
+                    id: "path_gratis",
+                    name: "Daftar Gratis",
+                    badge: "Gratis / Beasiswa",
+                    requirements: [
+                        "Follow Instagram resmi kami (@rstc.tutor)",
+                        "Follow TikTok resmi kami (@rstc.tutor)",
+                        "Share postingan info bimbel ke minimal 3 grup/story",
+                        "Komen positif & tag 3 teman pada postingan terbaru"
+                    ],
+                    uploadSlots: [
+                        { id: "slot_gratis_1", label: "Upload Bukti Follow IG, TikTok, Share & Komen" }
+                    ]
+                },
+                {
+                    id: "path_berbayar",
+                    name: "Daftar Berbayar",
+                    badge: "Jalur Prioritas",
+                    requirements: [
+                        "Membayar nominal Rp13.000 dan kirim ke nomor 0812-3456-7890 (DANA / OVO / GoPay / SeaBank a.n Admin RSTC)",
+                        "Screenshot bukti transfer yang menampilkan nominal dan tanggal transaksi"
+                    ],
+                    uploadSlots: [
+                        { id: "slot_bayar_1", label: "Upload Bukti Pembayaran (Rp13.000)" }
+                    ]
+                }
+            ]
+        };
+
+        const SETTINGS_CACHE_KEY = "rstc_bimbel_settings_v2";
+
+        // Global Reactive State
+        let appSettings = loadCachedSettings();
+        let registrationsCache = []; // Sorted newest first!
+        let selectedPackageId = "";
+        let selectedPathwayId = "";
+        let uploadedImagesTemp = {}; // { slotId: { slotId, label, fileName, dataUrl, originalSizeKB, compressedSizeKB } }
+        let lastSubmittedReg = null;
+        let isAdminLoggedIn = false;
+        let unsubscribeSettings = null;
+        let unsubscribeRegistrations = null;
+
+        /* =========================================================
+         * 1. UTILITY & UI NOTIFICATION HELPERS
+         * ========================================================= */
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toastContainer");
+            const colors = {
+                success: "bg-emerald-600 text-white border-emerald-700",
+                error: "bg-rose-600 text-white border-rose-700",
+                warning: "bg-amber-500 text-slate-900 border-amber-600",
+                info: "bg-skybrand-600 text-white border-skybrand-700"
+            };
+            const toast = document.createElement("div");
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg border text-sm font-semibold flex items-center justify-between gap-3 fade-slide-in ${colors[type] || colors.info}`;
+            toast.innerHTML = `
+                <span>${escapeHtml(message)}</span>
+                <button type="button" class="opacity-80 hover:opacity-100 text-xs font-bold px-1.5" onclick="this.parentElement.remove()">✕</button>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                if (toast.parentElement) toast.remove();
+            }, 4000);
+        }
+
+        function showConfirm(title, message) {
+            return new Promise((resolve) => {
+                const modal = document.getElementById("confirmModal");
+                document.getElementById("confirmModalTitle").textContent = title;
+                document.getElementById("confirmModalMessage").textContent = message;
+                modal.classList.remove("hidden");
+
+                const okBtn = document.getElementById("confirmOkBtn");
+                const cancelBtn = document.getElementById("confirmCancelBtn");
+
+                const cleanup = (result) => {
+                    modal.classList.add("hidden");
+                    okBtn.removeEventListener("click", onOk);
+                    cancelBtn.removeEventListener("click", onCancel);
+                    resolve(result);
+                };
+                const onOk = () => cleanup(true);
+                const onCancel = () => cleanup(false);
+
+                okBtn.addEventListener("click", onOk);
+                cancelBtn.addEventListener("click", onCancel);
+            });
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.remove("hidden");
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add("hidden");
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return "";
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function formatWaNumberToInternational(rawPhone) {
+            let cleaned = String(rawPhone || "").replace(/[^0-9]/g, "");
+            if (cleaned.startsWith("0")) {
+                cleaned = "62" + cleaned.slice(1);
+            } else if (cleaned.startsWith("8")) {
+                cleaned = "62" + cleaned;
+            }
+            return cleaned;
+        }
+
+        function applyWaTemplate(template, vars) {
+            let text = String(template || "");
+            Object.keys(vars).forEach((key) => {
+                const token = `{${key}}`;
+                const val = vars[key] !== undefined && vars[key] !== null ? String(vars[key]) : "";
+                text = text.split(token).join(val);
+            });
+            return text;
+        }
+
+        function formatDateTime(isoString) {
+            try {
+                const d = new Date(isoString);
+                return d.toLocaleString("id-ID", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit"
+                });
+            } catch {
+                return isoString;
+            }
+        }
+
+        function generateId(prefix = "id") {
+            return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        }
+
+        function structuredCloneSafe(obj) {
+            return JSON.parse(JSON.stringify(obj));
+        }
+
+        /* =========================================================
+         * 2. PACKAGE QUOTA CALCULATION HELPERS
+         * ========================================================= */
+        function getPackageRegistrantCount(pkg) {
+            return registrationsCache.filter(r => r.packageId === pkg.id || r.packageName === pkg.name).length;
+        }
+
+        function isPackageQuotaFull(pkg) {
+            const quotaLimit = Number(pkg.quota) || 0;
+            if (quotaLimit <= 0) return false; // 0 means unlimited
+            return getPackageRegistrantCount(pkg) >= quotaLimit;
+        }
+
+        /* =========================================================
+         * 3. FIREBASE SETTINGS & REAL-TIME SYNC
+         * ========================================================= */
+        function normalizeSettings(rawObj) {
+            const parsed = rawObj || {};
+            const pkgs = Array.isArray(parsed.packages) && parsed.packages.length
+                ? parsed.packages.map(p => ({ ...p, quota: Number(p.quota) || 0 }))
+                : structuredCloneSafe(DEFAULT_SETTINGS.packages);
+
+            return {
+                ...structuredCloneSafe(DEFAULT_SETTINGS),
+                ...parsed,
+                waConfirmTemplate: typeof parsed.waConfirmTemplate === "string" && parsed.waConfirmTemplate.trim()
+                    ? parsed.waConfirmTemplate
+                    : DEFAULT_SETTINGS.waConfirmTemplate,
+                waAccountTemplate: typeof parsed.waAccountTemplate === "string" && parsed.waAccountTemplate.trim()
+                    ? parsed.waAccountTemplate
+                    : DEFAULT_SETTINGS.waAccountTemplate,
+                packages: pkgs,
+                pathways: Array.isArray(parsed.pathways) && parsed.pathways.length
+                    ? parsed.pathways
+                    : structuredCloneSafe(DEFAULT_SETTINGS.pathways)
+            };
+        }
+
+        function loadCachedSettings() {
+            try {
+                const raw = localStorage.getItem(SETTINGS_CACHE_KEY);
+                return raw ? normalizeSettings(JSON.parse(raw)) : structuredCloneSafe(DEFAULT_SETTINGS);
+            } catch {
+                return structuredCloneSafe(DEFAULT_SETTINGS);
+            }
+        }
+
+        async function saveSettings(newSettings) {
+            const cleanSettings = normalizeSettings(newSettings);
+            appSettings = cleanSettings;
+            try {
+                localStorage.setItem(SETTINGS_CACHE_KEY, JSON.stringify(cleanSettings));
+            } catch { /* ignore cache write issue */ }
+
+            applyBrandHeader();
+            renderPackageCards();
+            renderPathwayOptions();
+
+            await setDoc(SETTINGS_DOC_REF, {
+                ...cleanSettings,
+                updatedAt: new Date().toISOString()
+            });
+        }
+
+        function startRealtimeSettingsListener() {
+            if (unsubscribeSettings) unsubscribeSettings();
+
+            unsubscribeSettings = onSnapshot(SETTINGS_DOC_REF, async (snap) => {
+                if (!snap.exists()) {
+                    // Seed default settings into Firestore neatly on first run
+                    try {
+                        await setDoc(SETTINGS_DOC_REF, {
+                            ...structuredCloneSafe(DEFAULT_SETTINGS),
+                            updatedAt: new Date().toISOString()
+                        });
+                    } catch (err) {
+                        console.error("Gagal menginisialisasi pengaturan default di Firebase:", err);
+                    }
+                    return;
+                }
+
+                appSettings = normalizeSettings(snap.data());
+                try {
+                    localStorage.setItem(SETTINGS_CACHE_KEY, JSON.stringify(appSettings));
+                } catch { /* ignore */ }
+
+                applyBrandHeader();
+                renderPackageCards();
+                renderPathwayOptions();
+
+                if (isAdminLoggedIn) {
+                    renderAdminStatistics();
+                }
+            }, (err) => {
+                console.error("Firestore settings listener error:", err);
+                showToast("Gagal menyinkronkan pengaturan Firebase secara real-time.", "error");
+            });
+        }
+
+        /* =========================================================
+         * 4. FIREBASE REGISTRATIONS CRUD & REAL-TIME SYNC
+         * ========================================================= */
+        function sortRegistrationsNewestFirst(items) {
+            return items.sort((a, b) => {
+                const timeA = a.createdAtMs || new Date(a.createdAt || 0).getTime();
+                const timeB = b.createdAtMs || new Date(b.createdAt || 0).getTime();
+                return timeB - timeA;
+            });
+        }
+
+        function startRealtimeRegistrationsListener() {
+            if (unsubscribeRegistrations) unsubscribeRegistrations();
+
+            const q = query(REGISTRATIONS_COL_REF, orderBy("createdAtMs", "desc"));
+            unsubscribeRegistrations = onSnapshot(q, (snapshot) => {
+                const items = [];
+                snapshot.forEach((docSnap) => {
+                    items.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                registrationsCache = sortRegistrationsNewestFirst(items);
+
+                // Automatically update public quota & admin dashboard in real-time
+                renderPackageCards();
+                if (isAdminLoggedIn) {
+                    renderAdminStatistics();
+                    renderPendingTable();
+                    renderVerifiedTable();
+                }
+            }, (err) => {
+                console.error("Firestore registrations listener error:", err);
+                showToast("Koneksi real-time database pendaftar terganggu. Periksa rules Firestore.", "error");
+            });
+        }
+
+        async function getAllRegistrations() {
+            try {
+                const q = query(REGISTRATIONS_COL_REF, orderBy("createdAtMs", "desc"));
+                const snap = await getDocs(q);
+                const items = [];
+                snap.forEach((docSnap) => {
+                    items.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                registrationsCache = sortRegistrationsNewestFirst(items);
+                return registrationsCache;
+            } catch (err) {
+                console.error("Gagal mengambil data registrations dari Firebase:", err);
+                return registrationsCache;
+            }
+        }
+
+        async function putRegistration(record) {
+            const docRef = doc(db, "registrations", record.id);
+            await setDoc(docRef, record);
+        }
+
+        async function updateRegistrationFields(regId, fields) {
+            const docRef = doc(db, "registrations", regId);
+            await updateDoc(docRef, fields);
+        }
+
+        async function cleanupStorageImages(images) {
+            if (!Array.isArray(images)) return;
+            for (const img of images) {
+                if (img && img.storagePath) {
+                    try {
+                        await deleteObject(storageRef(storage, img.storagePath));
+                    } catch (err) {
+                        console.warn("Lewati hapus file Storage:", err);
+                    }
+                }
+            }
+        }
+
+        async function deleteRegistrationById(id) {
+            const existing = registrationsCache.find(r => r.id === id);
+            await deleteDoc(doc(db, "registrations", id));
+            if (existing && existing.images) {
+                await cleanupStorageImages(existing.images);
+            }
+        }
+
+        async function deleteRegistrationsByIds(ids) {
+            if (!ids || !ids.length) return;
+            const targets = registrationsCache.filter(r => ids.includes(r.id));
+
+            // Firestore batch delete (max 500 ops per batch)
+            for (let i = 0; i < ids.length; i += 450) {
+                const chunk = ids.slice(i, i + 450);
+                const batch = writeBatch(db);
+                chunk.forEach((id) => {
+                    batch.delete(doc(db, "registrations", id));
+                });
+                await batch.commit();
+            }
+
+            for (const item of targets) {
+                if (item.images) {
+                    await cleanupStorageImages(item.images);
+                }
+            }
+        }
+
+        /* =========================================================
+         * 5. AUTO IMAGE COMPRESSION + FIREBASE STORAGE UPLOAD
+         *    Mengompres gambar secara otomatis agar ringan & efisien,
+         *    lalu mengunggah ke Firebase Storage (dengan fallback aman
+         *    DataURL terkompresi ke Firestore jika Storage diblokir).
+         * ========================================================= */
+        function dataUrlToBlob(dataUrl) {
+            const parts = dataUrl.split(",");
+            const mimeMatch = parts[0].match(/:(.*?);/);
+            const mime = mimeMatch ? mimeMatch[1] : "image/jpeg";
+            const byteStr = atob(parts[1]);
+            const ab = new ArrayBuffer(byteStr.length);
+            const ia = new Uint8Array(ab);
+            for (let i = 0; i < byteStr.length; i++) {
+                ia[i] = byteStr.charCodeAt(i);
+            }
+            return new Blob([ab], { type: mime });
+        }
+
+        function processImageFile(file) {
+            return new Promise((resolve, reject) => {
+                const validTypes = ["image/jpeg", "image/jpg", "image/png"];
+                const lowerName = (file.name || "").toLowerCase();
+                const hasValidExt = lowerName.endsWith(".jpg") || lowerName.endsWith(".jpeg") || lowerName.endsWith(".png");
+
+                if (!validTypes.includes(file.type) && !hasValidExt) {
+                    reject(new Error("Format gambar harus JPG atau PNG."));
+                    return;
+                }
+
+                const maxBytes = 5 * 1024 * 1024;
+                if (file.size > maxBytes) {
+                    reject(new Error("Ukuran gambar awal maksimal 5 MB."));
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error("Gagal membaca file gambar."));
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error("File bukan gambar yang valid."));
+                    img.onload = () => {
+                        try {
+                            const maxDim = 900;
+                            let width = img.width;
+                            let height = img.height;
+
+                            if (width > maxDim || height > maxDim) {
+                                if (width > height) {
+                                    height = Math.round((height * maxDim) / width);
+                                    width = maxDim;
+                                } else {
+                                    width = Math.round((width * maxDim) / height);
+                                    height = maxDim;
+                                }
+                            }
+
+                            const canvas = document.createElement("canvas");
+                            canvas.width = width;
+                            canvas.height = height;
+                            const ctx = canvas.getContext("2d");
+                            // Fill white background so transparent PNG converts cleanly to JPEG
+                            ctx.fillStyle = "#ffffff";
+                            ctx.fillRect(0, 0, width, height);
+                            ctx.drawImage(img, 0, 0, width, height);
+
+                            // Adaptive compression to save space efficiently (target <= 180 KB)
+                            let quality = 0.72;
+                            let compressedDataUrl = canvas.toDataURL("image/jpeg", quality);
+                            while (compressedDataUrl.length > 240000 && quality > 0.42) {
+                                quality -= 0.1;
+                                compressedDataUrl = canvas.toDataURL("image/jpeg", quality);
+                            }
+
+                            const originalSizeKB = Math.max(1, Math.round(file.size / 1024));
+                            const compressedSizeKB = Math.max(1, Math.round((compressedDataUrl.length * 0.75) / 1024));
+
+                            resolve({
+                                dataUrl: compressedDataUrl,
+                                originalSizeKB,
+                                compressedSizeKB
+                            });
+                        } catch {
+                            resolve({
+                                dataUrl: ev.target.result,
+                                originalSizeKB: Math.round(file.size / 1024),
+                                compressedSizeKB: Math.round(file.size / 1024)
+                            });
+                        }
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function uploadCompressedImagesToFirebase(regId, tempImages) {
+            const resultList = [];
+
+            for (const item of tempImages) {
+                let finalUrl = item.dataUrl;
+                let finalStoragePath = null;
+
+                try {
+                    const blob = dataUrlToBlob(item.dataUrl);
+                    const filePath = `registrations/${regId}/${item.slotId}.jpg`;
+                    const fileRef = storageRef(storage, filePath);
+
+                    // Timeout guard (8s) so registration never hangs if Storage rules/CORS block it
+                    const uploadPromise = (async () => {
+                        await uploadBytes(fileRef, blob, { contentType: "image/jpeg" });
+                        return await getDownloadURL(fileRef);
+                    })();
+
+                    const timeoutPromise = new Promise((_, reject) =>
+                        setTimeout(() => reject(new Error("Storage upload timeout")), 8000)
+                    );
+
+                    finalUrl = await Promise.race([uploadPromise, timeoutPromise]);
+                    finalStoragePath = filePath;
+                } catch (err) {
+                    // Fallback: data gambar tetap tersimpan rapi di Firestore dalam versi terkompresi
+                    console.warn("Firebase Storage dilewati, menyimpan gambar terkompresi langsung ke Firestore:", err.message);
+                }
+
+                resultList.push({
+                    slotId: item.slotId,
+                    label: item.label,
+                    fileName: item.fileName,
+                    dataUrl: finalUrl,
+                    storagePath: finalStoragePath,
+                    originalSizeKB: item.originalSizeKB || 0,
+                    compressedSizeKB: item.compressedSizeKB || 0
+                });
+            }
+
+            return resultList;
+        }
+
+        /* =========================================================
+         * 6. RENDER PUBLIC REGISTRATION FORM
+         * ========================================================= */
+        function applyBrandHeader() {
+            document.getElementById("headerBrandTitle").textContent = appSettings.brandTitle;
+            document.getElementById("headerBrandSubtitle").textContent = appSettings.brandSubtitle;
+            document.getElementById("adminBrandBadge").textContent = appSettings.brandTitle;
+            document.title = `Pendaftaran Bimbel Online - ${appSettings.brandTitle}`;
+        }
+
+        function renderPackageCards() {
+            const container = document.getElementById("packageCardsContainer");
+            container.innerHTML = "";
+
+            if (!appSettings.packages.length) {
+                container.innerHTML = `<p class="text-sm text-rose-500 col-span-2">Belum ada paket tersedia. Hubungi admin.</p>`;
+                return;
+            }
+
+            const currentSelectedPkg = appSettings.packages.find(p => p.id === selectedPackageId);
+            if (!currentSelectedPkg || isPackageQuotaFull(currentSelectedPkg)) {
+                selectedPackageId = "";
+            }
+
+            container.className = appSettings.packages.length === 1
+                ? "grid grid-cols-1 gap-3"
+                : "grid grid-cols-1 sm:grid-cols-2 gap-3";
+
+            appSettings.packages.forEach((pkg) => {
+                const isFull = isPackageQuotaFull(pkg);
+                const isSelected = !isFull && selectedPackageId === pkg.id;
+
+                const card = document.createElement("label");
+                card.className = `rounded-xl border-2 p-4 transition flex items-start justify-between gap-3 select-none ${
+                    isFull
+                        ? "border-slate-200 bg-slate-100/90 opacity-80 cursor-not-allowed"
+                        : isSelected
+                            ? "cursor-pointer border-skybrand-500 bg-skybrand-50/70 shadow-sm"
+                            : "cursor-pointer border-slate-200 bg-white hover:border-skybrand-300"
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex items-start gap-3 min-w-0">
+                        <input type="radio" name="regPackage" value="${escapeHtml(pkg.id)}"
+                            ${isSelected ? "checked" : ""}
+                            ${isFull ? "disabled" : ""}
+                            class="mt-1 w-4 h-4 text-skybrand-600 focus:ring-skybrand-500 accent-sky-600 flex-shrink-0">
+                        <div class="min-w-0">
+                            <p class="font-bold text-sm sm:text-base ${isFull ? "text-slate-500 line-through" : "text-slate-900"}">${escapeHtml(pkg.name)}</p>
+                            ${pkg.desc ? `<p class="text-xs text-slate-500 mt-0.5 leading-relaxed">${escapeHtml(pkg.desc)}</p>` : ""}
+                        </div>
+                    </div>
+                    ${isFull
+                        ? `<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-bold uppercase tracking-wide flex-shrink-0">
+                            Tutup / Kuota Habis
+                           </span>`
+                        : ""
+                    }
+                `;
+
+                if (isFull) {
+                    card.addEventListener("click", (ev) => {
+                        ev.preventDefault();
+                        showToast(`Pendaftaran paket "${pkg.name}" sudah tutup karena kuota habis.`, "warning");
+                    });
+                } else {
+                    card.querySelector("input").addEventListener("change", () => {
+                        selectedPackageId = pkg.id;
+                        renderPackageCards();
+                    });
+                }
+
+                container.appendChild(card);
+            });
+        }
+
+        function renderPathwayOptions() {
+            const container = document.getElementById("pathwayOptionsContainer");
+            container.innerHTML = "";
+
+            if (!appSettings.pathways.some(p => p.id === selectedPathwayId)) {
+                selectedPathwayId = "";
+            }
+
+            appSettings.pathways.forEach((pathway) => {
+                const isSelected = selectedPathwayId === pathway.id;
+                const card = document.createElement("label");
+                card.className = `cursor-pointer rounded-xl border-2 p-4 transition flex items-center justify-between gap-3 select-none ${
+                    isSelected
+                        ? "border-skybrand-500 bg-gradient-to-r from-skybrand-50 to-sunbrand-50 shadow-sm"
+                        : "border-slate-200 bg-white hover:border-skybrand-300"
+                }`;
+                card.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        <input type="radio" name="regPathway" value="${escapeHtml(pathway.id)}" ${isSelected ? "checked" : ""}
+                            class="w-4 h-4 text-skybrand-600 accent-sky-600 flex-shrink-0">
+                        <div class="min-w-0">
+                            <p class="font-display font-bold text-slate-900 text-sm sm:text-base">${escapeHtml(pathway.name)}</p>
+                            ${pathway.badge ? `<span class="inline-block mt-0.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sunbrand-200 text-amber-900">${escapeHtml(pathway.badge)}</span>` : ""}
+                        </div>
+                    </div>
+                    <span class="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 ${isSelected ? "bg-skybrand-500 text-white" : "bg-slate-100 text-slate-400"}">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                    </span>
+                `;
+                card.querySelector("input").addEventListener("change", () => {
+                    if (selectedPathwayId !== pathway.id) {
+                        selectedPathwayId = pathway.id;
+                        uploadedImagesTemp = {};
+                        renderPathwayOptions();
+                        renderPathwayDetails();
+                    }
+                });
+                container.appendChild(card);
+            });
+
+            renderPathwayDetails();
+        }
+
+        function renderPathwayDetails() {
+            const detailsBox = document.getElementById("pathwayDetailsBox");
+            const reqList = document.getElementById("pathwayReqList");
+            const reqTitle = document.getElementById("pathwayReqTitle");
+            const uploadWrapper = document.getElementById("pathwayUploadWrapper");
+            const slotsContainer = document.getElementById("pathwayUploadSlotsContainer");
+
+            const pathway = appSettings.pathways.find(p => p.id === selectedPathwayId);
+            if (!pathway) {
+                detailsBox.classList.add("hidden");
+                return;
+            }
+
+            detailsBox.classList.remove("hidden");
+            reqTitle.textContent = `Persyaratan ${pathway.name}`;
+
+            reqList.innerHTML = "";
+            if (pathway.requirements && pathway.requirements.length) {
+                pathway.requirements.forEach((reqText, index) => {
+                    const li = document.createElement("li");
+                    li.className = "flex items-start gap-2.5";
+                    li.innerHTML = `
+                        <span class="w-5 h-5 rounded-full bg-skybrand-100 text-skybrand-700 font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">${index + 1}</span>
+                        <span class="leading-relaxed">${escapeHtml(reqText)}</span>
+                    `;
+                    reqList.appendChild(li);
+                });
+            } else {
+                reqList.innerHTML = `<li class="text-slate-400 italic">Tidak ada persyaratan khusus.</li>`;
+            }
+
+            slotsContainer.innerHTML = "";
+            if (!pathway.uploadSlots || pathway.uploadSlots.length === 0) {
+                uploadWrapper.classList.add("hidden");
+            } else {
+                uploadWrapper.classList.remove("hidden");
+                pathway.uploadSlots.forEach((slot) => {
+                    const existing = uploadedImagesTemp[slot.id];
+                    const slotEl = document.createElement("div");
+                    slotEl.className = "bg-white rounded-xl border border-skybrand-200 p-4 space-y-3";
+                    slotEl.innerHTML = `
+                        <label class="block text-sm font-semibold text-slate-800">
+                            ${escapeHtml(slot.label)} <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                            <label class="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-skybrand-50 hover:bg-skybrand-100 border border-skybrand-300 text-skybrand-700 font-semibold text-xs sm:text-sm transition active:scale-95">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                <span>${existing ? "Ganti Gambar" : "Pilih Gambar (JPG/PNG)"}</span>
+                                <input type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="hidden" data-slot-id="${escapeHtml(slot.id)}">
+                            </label>
+                            <span class="text-xs text-slate-500 truncate">${existing ? `${escapeHtml(existing.fileName)} (Terkompres: ${existing.compressedSizeKB} KB)` : "Belum ada gambar dipilih"}</span>
+                        </div>
+                        ${existing ? `
+                            <div class="relative w-32 h-24 rounded-lg overflow-hidden border border-slate-200 bg-slate-100">
+                                <img src="${existing.dataUrl}" alt="Preview" class="w-full h-full object-cover">
+                                <button type="button" data-remove-slot="${escapeHtml(slot.id)}"
+                                    class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center justify-center shadow">✕</button>
+                            </div>
+                        ` : ""}
+                    `;
+
+                    const fileInput = slotEl.querySelector("input[type='file']");
+                    fileInput.addEventListener("change", async (e) => {
+                        const file = e.target.files[0];
+                        if (!file) return;
+                        try {
+                            const compressed = await processImageFile(file);
+                            uploadedImagesTemp[slot.id] = {
+                                slotId: slot.id,
+                                label: slot.label,
+                                fileName: file.name,
+                                dataUrl: compressed.dataUrl,
+                                originalSizeKB: compressed.originalSizeKB,
+                                compressedSizeKB: compressed.compressedSizeKB
+                            };
+                            renderPathwayDetails();
+                        } catch (err) {
+                            showToast(err.message, "error");
+                            fileInput.value = "";
+                        }
+                    });
+
+                    const removeBtn = slotEl.querySelector("[data-remove-slot]");
+                    if (removeBtn) {
+                        removeBtn.addEventListener("click", () => {
+                            delete uploadedImagesTemp[slot.id];
+                            renderPathwayDetails();
+                        });
+                    }
+
+                    slotsContainer.appendChild(slotEl);
+                });
+            }
+        }
+
+        /* =========================================================
+         * 7. FORM SUBMISSION & SUCCESS PAGE + WHATSAPP INTEGRATION
+         * ========================================================= */
+        document.getElementById("registrationForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById("regName").value.trim();
+            const wa = document.getElementById("regWa").value.replace(/[\s-]/g, "").trim();
+            const address = document.getElementById("regAddress").value.trim();
+
+            if (!name) {
+                showToast("Nama pendaftar wajib diisi.", "warning");
+                document.getElementById("regName").focus();
+                return;
+            }
+
+            if (!/^08[0-9]{7,13}$/.test(wa)) {
+                showToast("Nomor WhatsApp wajib diawali angka 08 dan minimal 9 digit angka.", "warning");
+                document.getElementById("regWa").focus();
+                return;
+            }
+
+            if (!address) {
+                showToast("Alamat lengkap wajib diisi.", "warning");
+                document.getElementById("regAddress").focus();
+                return;
+            }
+
+            const submitBtn = document.getElementById("submitRegBtn");
+            const originalBtnHtml = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.classList.add("opacity-70");
+            submitBtn.innerHTML = `<span>Menyimpan ke Database...</span>`;
+
+            try {
+                // Refresh latest registrations from Firestore to ensure accurate quota validation
+                await getAllRegistrations();
+
+                const pkg = appSettings.packages.find(p => p.id === selectedPackageId);
+                if (!pkg) {
+                    showToast("Silakan pilih paket bimbel yang tersedia terlebih dahulu.", "warning");
+                    return;
+                }
+
+                if (isPackageQuotaFull(pkg)) {
+                    renderPackageCards();
+                    showToast(`Maaf, pendaftaran paket "${pkg.name}" sudah tutup (kuota habis).`, "error");
+                    return;
+                }
+
+                const pathway = appSettings.pathways.find(p => p.id === selectedPathwayId);
+                if (!pathway) {
+                    showToast("Silakan pilih jalur pendaftaran (Daftar Gratis / Daftar Berbayar).", "warning");
+                    return;
+                }
+
+                const requiredSlots = pathway.uploadSlots || [];
+                const tempUploadedList = [];
+                for (const slot of requiredSlots) {
+                    if (!uploadedImagesTemp[slot.id]) {
+                        showToast(`Harap upload bukti: ${slot.label}`, "warning");
+                        return;
+                    }
+                    tempUploadedList.push(uploadedImagesTemp[slot.id]);
+                }
+
+                const regId = generateId("reg");
+                const nowIso = new Date().toISOString();
+                const nowMs = Date.now();
+
+                // Upload compressed images to Firebase Storage (or fallback safely to compressed Firestore DataURL)
+                const finalImages = await uploadCompressedImagesToFirebase(regId, tempUploadedList);
+
+                // Cleanly structured Firestore document
+                const newRecord = {
+                    id: regId,
+                    name,
+                    wa,
+                    address,
+                    packageId: pkg.id,
+                    packageName: pkg.name,
+                    pathwayId: pathway.id,
+                    pathwayName: pathway.name,
+                    images: finalImages,
+                    status: "pending",
+                    studentUsername: "",
+                    studentPassword: "",
+                    createdAt: nowIso,
+                    createdAtMs: nowMs,
+                    verifiedAt: null
+                };
+
+                await putRegistration(newRecord);
+                lastSubmittedReg = newRecord;
+
+                document.getElementById("registrationForm").reset();
+                selectedPackageId = "";
+                selectedPathwayId = "";
+                uploadedImagesTemp = {};
+                renderPackageCards();
+                renderPathwayOptions();
+
+                showSuccessScreen(newRecord);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            } catch (err) {
+                console.error("Error saat mengirim pendaftaran ke Firebase:", err);
+                showToast("Terjadi kesalahan saat menyimpan data ke Firebase. Periksa koneksi atau rules Firestore.", "error");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove("opacity-70");
+                submitBtn.innerHTML = originalBtnHtml;
+            }
+        });
+
+        function showSuccessScreen(record) {
+            document.getElementById("registrationFormSection").classList.add("hidden");
+            document.getElementById("successSection").classList.remove("hidden");
+
+            document.getElementById("successSummaryCard").innerHTML = `
+                <div class="flex justify-between gap-2"><span class="text-slate-500">Nama Peserta:</span><span class="font-bold text-slate-900 text-right">${escapeHtml(record.name)}</span></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">No. WhatsApp:</span><span class="font-semibold text-slate-800 text-right">${escapeHtml(record.wa)}</span></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">Paket Bimbel:</span><span class="font-bold text-skybrand-700 text-right">${escapeHtml(record.packageName)}</span></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">Jalur Daftar:</span><span class="font-semibold text-amber-800 text-right">${escapeHtml(record.pathwayName)}</span></div>
+            `;
+        }
+
+        document.getElementById("btnBackToForm").addEventListener("click", async () => {
+            renderPackageCards();
+            document.getElementById("successSection").classList.add("hidden");
+            document.getElementById("registrationFormSection").classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        document.getElementById("btnConfirmAdminWa").addEventListener("click", () => {
+            if (!lastSubmittedReg) return;
+            const adminWaIntl = formatWaNumberToInternational(appSettings.adminWa);
+            if (!adminWaIntl) {
+                showToast("Nomor WhatsApp Admin belum diatur.", "error");
+                return;
+            }
+            const template = appSettings.waConfirmTemplate || DEFAULT_SETTINGS.waConfirmTemplate;
+            const message = applyWaTemplate(template, {
+                nama: lastSubmittedReg.name,
+                paket: lastSubmittedReg.packageName,
+                jalur: lastSubmittedReg.pathwayName,
+                wa: lastSubmittedReg.wa,
+                alamat: lastSubmittedReg.address,
+                brand: appSettings.brandTitle
+            });
+
+            const url = `https://wa.me/${adminWaIntl}?text=${encodeURIComponent(message)}`;
+            window.open(url, "_blank");
+        });
+
+        /* =========================================================
+         * 8. ADMIN AUTHENTICATION & NAVIGATION
+         * ========================================================= */
+        document.getElementById("adminTriggerBtn").addEventListener("click", () => {
+            if (isAdminLoggedIn) {
+                enterAdminView();
+            } else {
+                document.getElementById("adminPasswordInput").value = "";
+                openModal("adminLoginModal");
+                setTimeout(() => document.getElementById("adminPasswordInput").focus(), 100);
+            }
+        });
+
+        document.getElementById("adminLoginForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const inputPass = document.getElementById("adminPasswordInput").value;
+            if (inputPass === appSettings.adminPassword) {
+                isAdminLoggedIn = true;
+                closeModal("adminLoginModal");
+                enterAdminView();
+                showToast("Berhasil masuk ke Panel Admin.", "success");
+            } else {
+                showToast("Password admin salah!", "error");
+            }
+        });
+
+        async function enterAdminView() {
+            document.getElementById("publicView").classList.add("hidden");
+            document.getElementById("adminTriggerBtn").classList.add("hidden");
+            document.getElementById("adminView").classList.remove("hidden");
+            renderAdminStatistics();
+            renderPendingTable();
+            renderVerifiedTable();
+            renderSettingsTab();
+        }
+
+        document.getElementById("btnBackToPublic").addEventListener("click", () => {
+            document.getElementById("adminView").classList.add("hidden");
+            document.getElementById("publicView").classList.remove("hidden");
+            document.getElementById("adminTriggerBtn").classList.remove("hidden");
+            renderPackageCards();
+            renderPathwayOptions();
+        });
+
+        document.getElementById("btnAdminLogout").addEventListener("click", () => {
+            isAdminLoggedIn = false;
+            document.getElementById("adminView").classList.add("hidden");
+            document.getElementById("publicView").classList.remove("hidden");
+            document.getElementById("adminTriggerBtn").classList.remove("hidden");
+            renderPackageCards();
+            renderPathwayOptions();
+            showToast("Anda telah keluar dari Panel Admin.", "info");
+        });
+
+        document.querySelectorAll(".admin-tab-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const targetTab = btn.dataset.adminTab;
+                document.querySelectorAll(".admin-tab-btn").forEach((b) => {
+                    b.classList.remove("bg-skybrand-500", "text-white", "shadow-sm");
+                    b.classList.add("text-slate-600", "hover:bg-skybrand-50");
+                });
+                btn.classList.add("bg-skybrand-500", "text-white", "shadow-sm");
+                btn.classList.remove("text-slate-600", "hover:bg-skybrand-50");
+
+                document.querySelectorAll(".admin-tab-panel").forEach(p => p.classList.add("hidden"));
+                if (targetTab === "pending") document.getElementById("tabPending").classList.remove("hidden");
+                if (targetTab === "verified") document.getElementById("tabVerified").classList.remove("hidden");
+                if (targetTab === "settings") {
+                    document.getElementById("tabSettings").classList.remove("hidden");
+                    renderSettingsTab();
+                }
+            });
+        });
+
+        /* =========================================================
+         * 9. ADMIN TABLES, STATS & IMAGE PREVIEW MODAL
+         * ========================================================= */
+        function renderAdminStatistics() {
+            const total = registrationsCache.length;
+            const pendingList = registrationsCache.filter(r => r.status === "pending");
+            const verifiedList = registrationsCache.filter(r => r.status === "verified");
+
+            document.getElementById("statTotal").textContent = total;
+            document.getElementById("statPending").textContent = pendingList.length;
+            document.getElementById("statVerified").textContent = verifiedList.length;
+            document.getElementById("badgePendingCount").textContent = pendingList.length;
+            document.getElementById("badgeVerifiedCount").textContent = verifiedList.length;
+
+            // Pathway Breakdown
+            const pathwayCounts = {};
+            registrationsCache.forEach(r => {
+                pathwayCounts[r.pathwayName] = (pathwayCounts[r.pathwayName] || 0) + 1;
+            });
+            const pathwayBox = document.getElementById("statPathwayBreakdown");
+            const entries = Object.entries(pathwayCounts);
+            if (!entries.length) {
+                pathwayBox.innerHTML = `<p class="text-skybrand-100">Belum ada pendaftar</p>`;
+            } else {
+                pathwayBox.innerHTML = entries.map(([name, count]) =>
+                    `<div class="flex justify-between items-center"><span>${escapeHtml(name)}</span><span class="font-bold bg-white/20 px-2 py-0.5 rounded-full">${count}</span></div>`
+                ).join("");
+            }
+
+            // Package Bars with Quota Progress
+            const barsContainer = document.getElementById("statPackageBars");
+            barsContainer.innerHTML = "";
+            let topPkgName = "-";
+            let topPkgCount = 0;
+
+            appSettings.packages.forEach((pkg) => {
+                const count = getPackageRegistrantCount(pkg);
+                const quotaLimit = Number(pkg.quota) || 0;
+                const isFull = quotaLimit > 0 && count >= quotaLimit;
+
+                if (count > topPkgCount) {
+                    topPkgCount = count;
+                    topPkgName = pkg.name;
+                }
+
+                const pct = quotaLimit > 0
+                    ? Math.min(100, Math.round((count / quotaLimit) * 100))
+                    : (total > 0 ? Math.round((count / total) * 100) : 0);
+
+                const quotaLabel = quotaLimit > 0
+                    ? `${count} / ${quotaLimit} ${isFull ? "(PENUH)" : ""}`
+                    : `${count} (Tanpa Batas)`;
+
+                const barEl = document.createElement("div");
+                barEl.className = `rounded-xl p-3 border ${isFull ? "bg-rose-50/70 border-rose-200" : "bg-slate-50 border-slate-100"}`;
+                barEl.innerHTML = `
+                    <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1.5 gap-2">
+                        <span class="truncate">${escapeHtml(pkg.name)}</span>
+                        <span class="${isFull ? "text-rose-600 font-bold" : "text-skybrand-700"} flex-shrink-0">${quotaLabel}</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                        <div class="h-full ${isFull ? "bg-rose-500" : "bg-gradient-to-r from-skybrand-400 to-skybrand-600"} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                    </div>
+                `;
+                barsContainer.appendChild(barEl);
+            });
+
+            document.getElementById("statTopPackage").textContent = topPkgCount > 0 ? `Favorit: ${topPkgName}` : "Belum ada data";
+        }
+
+        function renderPendingTable() {
+            const tbody = document.getElementById("pendingTableBody");
+            const keyword = document.getElementById("searchPending").value.trim().toLowerCase();
+
+            const list = registrationsCache
+                .filter(r => r.status === "pending")
+                .filter(r => !keyword ||
+                    (r.name || "").toLowerCase().includes(keyword) ||
+                    (r.wa || "").toLowerCase().includes(keyword) ||
+                    (r.packageName || "").toLowerCase().includes(keyword) ||
+                    (r.pathwayName || "").toLowerCase().includes(keyword)
+                );
+
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400">Tidak ada pendaftar yang menunggu verifikasi.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map((reg) => `
+                <tr class="hover:bg-skybrand-50/40 transition">
+                    <td class="py-3.5 px-4 align-top">
+                        <p class="font-bold text-slate-900">${escapeHtml(reg.name)}</p>
+                        <p class="text-xs text-skybrand-700 font-medium mt-0.5">${escapeHtml(reg.wa)}</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">${formatDateTime(reg.createdAt)}</p>
+                    </td>
+                    <td class="py-3.5 px-4 align-top text-slate-600 max-w-[200px]">
+                        <p class="line-clamp-2 text-xs leading-relaxed">${escapeHtml(reg.address)}</p>
+                    </td>
+                    <td class="py-3.5 px-4 align-top">
+                        <span class="inline-block px-2.5 py-1 rounded-lg bg-skybrand-100 text-skybrand-800 text-xs font-semibold">
+                            ${escapeHtml(reg.packageName)}
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-4 align-top">
+                        <span class="inline-block px-2.5 py-1 rounded-lg bg-sunbrand-100 text-amber-900 text-xs font-semibold">
+                            ${escapeHtml(reg.pathwayName)}
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-4 align-top">
+                        ${reg.images && reg.images.length
+                            ? `<button type="button" onclick="openImageModal('${escapeHtml(reg.id)}')"
+                                class="px-3 py-1.5 rounded-lg bg-white border border-skybrand-300 hover:bg-skybrand-50 text-skybrand-700 text-xs font-bold transition shadow-sm">
+                                Lihat Bukti (${reg.images.length})
+                               </button>`
+                            : `<span class="text-xs text-slate-400">Tidak ada gambar</span>`
+                        }
+                    </td>
+                    <td class="py-3.5 px-4 align-top text-right whitespace-nowrap space-x-1.5">
+                        <button type="button" onclick="openVerifyModal('${escapeHtml(reg.id)}')"
+                            class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-sm transition">
+                            Verifikasi
+                        </button>
+                        <button type="button" onclick="deleteApplicant('${escapeHtml(reg.id)}')"
+                            class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">
+                            Hapus
+                        </button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function renderVerifiedTable() {
+            const tbody = document.getElementById("verifiedTableBody");
+            const keyword = document.getElementById("searchVerified").value.trim().toLowerCase();
+
+            const list = registrationsCache
+                .filter(r => r.status === "verified")
+                .filter(r => !keyword ||
+                    (r.name || "").toLowerCase().includes(keyword) ||
+                    (r.wa || "").toLowerCase().includes(keyword) ||
+                    (r.packageName || "").toLowerCase().includes(keyword) ||
+                    (r.studentUsername || "").toLowerCase().includes(keyword)
+                );
+
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400">Belum ada pendaftar di arsip terverifikasi.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map((reg) => `
+                <tr class="hover:bg-emerald-50/30 transition">
+                    <td class="py-3.5 px-4 align-top">
+                        <p class="font-bold text-slate-900">${escapeHtml(reg.name)}</p>
+                        <p class="text-xs text-emerald-700 font-medium mt-0.5">${escapeHtml(reg.wa)}</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Verif: ${formatDateTime(reg.verifiedAt || reg.createdAt)}</p>
+                    </td>
+                    <td class="py-3.5 px-4 align-top text-slate-600 max-w-[180px]">
+                        <p class="line-clamp-2 text-xs leading-relaxed">${escapeHtml(reg.address)}</p>
+                    </td>
+                    <td class="py-3.5 px-4 align-top space-y-1">
+                        <div><span class="inline-block px-2 py-0.5 rounded bg-skybrand-100 text-skybrand-800 text-xs font-semibold">${escapeHtml(reg.packageName)}</span></div>
+                        <div><span class="inline-block px-2 py-0.5 rounded bg-sunbrand-100 text-amber-900 text-[11px] font-semibold">${escapeHtml(reg.pathwayName)}</span></div>
+                    </td>
+                    <td class="py-3.5 px-4 align-top">
+                        <div class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs space-y-0.5">
+                            <div><span class="text-slate-500">User:</span> <span class="font-bold text-slate-900">${escapeHtml(reg.studentUsername)}</span></div>
+                            <div><span class="text-slate-500">Pass:</span> <span class="font-bold text-slate-900">${escapeHtml(reg.studentPassword)}</span></div>
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-4 align-top">
+                        ${reg.images && reg.images.length
+                            ? `<button type="button" onclick="openImageModal('${escapeHtml(reg.id)}')"
+                                class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+                                Lihat (${reg.images.length})
+                               </button>`
+                            : `<span class="text-xs text-slate-400">-</span>`
+                        }
+                    </td>
+                    <td class="py-3.5 px-4 align-top text-right whitespace-nowrap space-x-1.5">
+                        <button type="button" onclick="sendStudentAccountWa('${escapeHtml(reg.id)}')"
+                            class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-sm transition">
+                            Kirim WA
+                        </button>
+                        <button type="button" onclick="deleteApplicant('${escapeHtml(reg.id)}')"
+                            class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">
+                            Hapus
+                        </button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        document.getElementById("searchPending").addEventListener("input", renderPendingTable);
+        document.getElementById("searchVerified").addEventListener("input", renderVerifiedTable);
+
+        function openImageModal(regId) {
+            const reg = registrationsCache.find(r => r.id === regId);
+            if (!reg) return;
+            document.getElementById("imgModalTitle").textContent = `Bukti Upload — ${reg.name}`;
+            document.getElementById("imgModalSubtitle").textContent = `${reg.pathwayName} • ${reg.packageName}`;
+
+            const body = document.getElementById("imgModalBody");
+            if (!reg.images || !reg.images.length) {
+                body.innerHTML = `<p class="text-center text-slate-500 py-8">Tidak ada bukti gambar.</p>`;
+            } else {
+                body.innerHTML = reg.images.map((img, i) => `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm space-y-2">
+                        <p class="text-xs font-bold text-slate-700">${i + 1}. ${escapeHtml(img.label)} <span class="text-slate-400 font-normal">(${escapeHtml(img.fileName || "gambar")}${img.compressedSizeKB ? ` • ${img.compressedSizeKB} KB` : ""})</span></p>
+                        <img src="${escapeHtml(img.dataUrl)}" alt="${escapeHtml(img.label)}" class="w-full max-h-[60vh] object-contain rounded-xl bg-slate-100">
+                    </div>
+                `).join("");
+            }
+            openModal("imagePreviewModal");
+        }
+
+        function openVerifyModal(regId) {
+            const reg = registrationsCache.find(r => r.id === regId);
+            if (!reg) return;
+            document.getElementById("verifyRegId").value = reg.id;
+            document.getElementById("verifyApplicantSummary").textContent = `${reg.name} (${reg.wa}) — ${reg.packageName}`;
+            document.getElementById("verifyUsername").value = "";
+            document.getElementById("verifyPassword").value = "";
+            openModal("verifyModal");
+        }
+
+        document.getElementById("btnAutoGenCreds").addEventListener("click", () => {
+            const regId = document.getElementById("verifyRegId").value;
+            const reg = registrationsCache.find(r => r.id === regId);
+            const firstWord = (reg ? reg.name.split(" ")[0] : "siswa").toLowerCase().replace(/[^a-z0-9]/g, "");
+            const randNum = Math.floor(100 + Math.random() * 900);
+            document.getElementById("verifyUsername").value = `${firstWord || "siswa"}${randNum}`;
+            document.getElementById("verifyPassword").value = `RSTC${Math.floor(1000 + Math.random() * 9000)}`;
+        });
+
+        async function completeVerification(openWhatsapp) {
+            const regId = document.getElementById("verifyRegId").value;
+            const username = document.getElementById("verifyUsername").value.trim();
+            const password = document.getElementById("verifyPassword").value.trim();
+
+            if (!username || !password) {
+                showToast("Username dan Password siswa wajib diisi!", "warning");
+                return;
+            }
+
+            const reg = registrationsCache.find(r => r.id === regId);
+            if (!reg) return;
+
+            const verifiedAt = new Date().toISOString();
+
+            try {
+                await updateRegistrationFields(reg.id, {
+                    status: "verified",
+                    studentUsername: username,
+                    studentPassword: password,
+                    verifiedAt
+                });
+
+                // Update local cache immediately so WA message gets fresh credentials instantly
+                reg.status = "verified";
+                reg.studentUsername = username;
+                reg.studentPassword = password;
+                reg.verifiedAt = verifiedAt;
+
+                closeModal("verifyModal");
+                showToast(`${reg.name} berhasil diverifikasi & masuk ke Arsip Digital.`, "success");
+
+                if (openWhatsapp) {
+                    sendStudentAccountWa(reg.id);
+                }
+            } catch (err) {
+                console.error("Gagal memverifikasi di Firebase:", err);
+                showToast("Gagal memverifikasi data ke Firebase.", "error");
+            }
+        }
+
+        document.getElementById("verifyForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            completeVerification(true);
+        });
+
+        document.getElementById("btnVerifyOnly").addEventListener("click", () => {
+            completeVerification(false);
+        });
+
+        function sendStudentAccountWa(regId) {
+            const reg = registrationsCache.find(r => r.id === regId);
+            if (!reg) return;
+            const studentWaIntl = formatWaNumberToInternational(reg.wa);
+            const template = appSettings.waAccountTemplate || DEFAULT_SETTINGS.waAccountTemplate;
+            const msg = applyWaTemplate(template, {
+                nama: reg.name,
+                brand: appSettings.brandTitle,
+                paket: reg.packageName,
+                jalur: reg.pathwayName,
+                username: reg.studentUsername,
+                password: reg.studentPassword,
+                wa: reg.wa,
+                alamat: reg.address
+            });
+
+            const url = `https://wa.me/${studentWaIntl}?text=${encodeURIComponent(msg)}`;
+            window.open(url, "_blank");
+        }
+
+        async function deleteApplicant(regId) {
+            const reg = registrationsCache.find(r => r.id === regId);
+            if (!reg) return;
+            const ok = await showConfirm("Hapus Data Pendaftar", `Yakin ingin menghapus data atas nama "${reg.name}" secara permanen dari Firebase?`);
+            if (!ok) return;
+            try {
+                await deleteRegistrationById(regId);
+                showToast("Data pendaftar berhasil dihapus dari Firebase.", "info");
+            } catch (err) {
+                console.error(err);
+                showToast("Gagal menghapus data dari Firebase.", "error");
+            }
+        }
+
+        document.getElementById("btnDeleteAllVerified").addEventListener("click", async () => {
+            const verifiedList = registrationsCache.filter(r => r.status === "verified");
+            if (!verifiedList.length) {
+                showToast("Belum ada data terverifikasi untuk dihapus.", "warning");
+                return;
+            }
+            const ok = await showConfirm(
+                "Hapus Semua Terverifikasi",
+                `Yakin ingin menghapus semua (${verifiedList.length}) data pendaftar yang sudah diverifikasi secara permanen dari Firebase?`
+            );
+            if (!ok) return;
+
+            try {
+                await deleteRegistrationsByIds(verifiedList.map(r => r.id));
+                showToast(`Semua (${verifiedList.length}) data terverifikasi berhasil dihapus.`, "info");
+            } catch (err) {
+                console.error(err);
+                showToast("Gagal menghapus data terverifikasi dari Firebase.", "error");
+            }
+        });
+
+        /* =========================================================
+         * 10. DIRECT PDF RECAP EXPORT (Arsip Terverifikasi)
+         * ========================================================= */
+        document.getElementById("btnExportPdf").addEventListener("click", () => {
+            const verifiedList = registrationsCache.filter(r => r.status === "verified");
+            if (!verifiedList.length) {
+                showToast("Belum ada data pendaftar terverifikasi untuk direkap.", "warning");
+                return;
+            }
+
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                showToast("Pustaka PDF sedang dimuat atau koneksi offline. Coba lagi sebentar.", "error");
+                return;
+            }
+
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+
+                doc.setFillColor(14, 165, 233);
+                doc.rect(0, 0, 297, 26, "F");
+                doc.setFillColor(250, 204, 21);
+                doc.rect(0, 26, 297, 2.5, "F");
+
+                doc.setTextColor(255, 255, 255);
+                doc.setFontSize(16);
+                doc.setFont("helvetica", "bold");
+                doc.text(`REKAP PENDAFTAR TERVERIFIKASI - ${appSettings.brandTitle}`, 14, 12);
+
+                doc.setFontSize(10);
+                doc.setFont("helvetica", "normal");
+                doc.text(`Dicetak pada: ${formatDateTime(new Date().toISOString())}  |  Total Siswa Terverifikasi: ${verifiedList.length}`, 14, 20);
+
+                const tableBody = verifiedList.map((r, idx) => [
+                    idx + 1,
+                    r.name,
+                    r.wa,
+                    r.address,
+                    r.packageName,
+                    r.pathwayName,
+                    `${r.studentUsername} / ${r.studentPassword}`,
+                    formatDateTime(r.verifiedAt || r.createdAt)
+                ]);
+
+                doc.autoTable({
+                    startY: 34,
+                    head: [["No", "Nama Pendaftar", "No. WhatsApp", "Alamat", "Paket Bimbel", "Jalur", "Akun / Password", "Tgl Verifikasi"]],
+                    body: tableBody,
+                    theme: "grid",
+                    headStyles: {
+                        fillColor: [2, 132, 199],
+                        textColor: [255, 255, 255],
+                        fontStyle: "bold",
+                        fontSize: 9
+                    },
+                    bodyStyles: {
+                        fontSize: 8.5,
+                        textColor: [30, 41, 59]
+                    },
+                    alternateRowStyles: {
+                        fillColor: [240, 249, 255]
+                    },
+                    styles: {
+                        cellPadding: 3,
+                        overflow: "linebreak"
+                    },
+                    columnStyles: {
+                        0: { cellWidth: 10, halign: "center" },
+                        1: { cellWidth: 36 },
+                        2: { cellWidth: 28 },
+                        3: { cellWidth: 48 },
+                        4: { cellWidth: 40 },
+                        5: { cellWidth: 28 },
+                        6: { cellWidth: 42 },
+                        7: { cellWidth: 34 }
+                    }
+                });
+
+                const fileSafeTitle = appSettings.brandTitle.replace(/[^a-zA-Z0-9]/g, "_");
+                doc.save(`Rekap_Pendaftar_Terverifikasi_${fileSafeTitle}.pdf`);
+                showToast("File PDF rekap pendaftar berhasil dibuat & disimpan!", "success");
+            } catch (err) {
+                console.error("PDF error:", err);
+                showToast("Gagal membuat file PDF.", "error");
+            }
+        });
+
+        /* =========================================================
+         * 11. ADMIN SETTINGS EDITOR (Synced to Firebase Firestore)
+         * ========================================================= */
+        let draftSettings = null;
+
+        function renderSettingsTab() {
+            draftSettings = structuredCloneSafe(appSettings);
+
+            document.getElementById("setBrandTitle").value = draftSettings.brandTitle;
+            document.getElementById("setBrandSubtitle").value = draftSettings.brandSubtitle;
+            document.getElementById("setAdminWa").value = draftSettings.adminWa;
+            document.getElementById("setAdminPass").value = draftSettings.adminPassword;
+            document.getElementById("setWaConfirmTemplate").value = draftSettings.waConfirmTemplate;
+            document.getElementById("setWaAccountTemplate").value = draftSettings.waAccountTemplate;
+
+            renderSettingsPackages();
+            renderSettingsPathways();
+        }
+
+        document.getElementById("btnSaveGeneralSettings").addEventListener("click", async () => {
+            const title = document.getElementById("setBrandTitle").value.trim();
+            const subtitle = document.getElementById("setBrandSubtitle").value.trim();
+            const wa = document.getElementById("setAdminWa").value.trim();
+            const pass = document.getElementById("setAdminPass").value.trim();
+
+            if (!title || !wa || !pass) {
+                showToast("Judul header, nomor WA admin, dan password tidak boleh kosong.", "warning");
+                return;
+            }
+
+            try {
+                const updated = structuredCloneSafe(appSettings);
+                updated.brandTitle = title;
+                updated.brandSubtitle = subtitle;
+                updated.adminWa = wa;
+                updated.adminPassword = pass;
+                await saveSettings(updated);
+                draftSettings.brandTitle = title;
+                draftSettings.brandSubtitle = subtitle;
+                draftSettings.adminWa = wa;
+                draftSettings.adminPassword = pass;
+                showToast("Identitas & pengaturan keamanan berhasil disimpan ke Firebase!", "success");
+            } catch (err) {
+                console.error(err);
+                showToast("Gagal menyimpan pengaturan ke Firebase.", "error");
+            }
+        });
+
+        document.getElementById("setWaConfirmTemplate").addEventListener("input", (e) => {
+            if (draftSettings) draftSettings.waConfirmTemplate = e.target.value;
+        });
+
+        document.getElementById("setWaAccountTemplate").addEventListener("input", (e) => {
+            if (draftSettings) draftSettings.waAccountTemplate = e.target.value;
+        });
+
+        document.getElementById("btnSaveWaTemplates").addEventListener("click", async () => {
+            const confirmTpl = document.getElementById("setWaConfirmTemplate").value.trim();
+            const accountTpl = document.getElementById("setWaAccountTemplate").value.trim();
+
+            if (!confirmTpl || !accountTpl) {
+                showToast("Keterangan pesan WhatsApp tidak boleh kosong.", "warning");
+                return;
+            }
+
+            try {
+                const updated = structuredCloneSafe(appSettings);
+                updated.waConfirmTemplate = confirmTpl;
+                updated.waAccountTemplate = accountTpl;
+                await saveSettings(updated);
+                draftSettings.waConfirmTemplate = confirmTpl;
+                draftSettings.waAccountTemplate = accountTpl;
+                showToast("Keterangan pesan WhatsApp berhasil disimpan ke Firebase!", "success");
+            } catch (err) {
+                console.error(err);
+                showToast("Gagal menyimpan template WA ke Firebase.", "error");
+            }
+        });
+
+        function renderSettingsPackages() {
+            const container = document.getElementById("settingsPackagesList");
+            container.innerHTML = "";
+
+            draftSettings.packages.forEach((pkg, idx) => {
+                const currentUsed = getPackageRegistrantCount(pkg);
+                const quotaNum = Number(pkg.quota) || 0;
+                const row = document.createElement("div");
+                row.className = "p-4 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col lg:flex-row gap-3 items-start lg:items-end";
+                row.innerHTML = `
+                    <div class="flex-1 grid grid-cols-1 sm:grid-cols-12 gap-3 w-full">
+                        <div class="sm:col-span-4">
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Nama Paket</label>
+                            <input type="text" value="${escapeHtml(pkg.name)}" placeholder="Nama Paket"
+                                class="pkg-name-input w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm font-semibold focus:border-skybrand-500 outline-none">
+                        </div>
+                        <div class="sm:col-span-5">
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Deskripsi Singkat</label>
+                            <input type="text" value="${escapeHtml(pkg.desc || "")}" placeholder="Deskripsi singkat paket"
+                                class="pkg-desc-input w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:border-skybrand-500 outline-none">
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">
+                                Kuota Maks (Terisi: ${currentUsed})
+                            </label>
+                            <input type="number" min="0" value="${quotaNum}" placeholder="0 = Tanpa Batas"
+                                class="pkg-quota-input w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm font-bold text-skybrand-700 focus:border-skybrand-500 outline-none">
+                        </div>
+                    </div>
+                    <button type="button" class="pkg-del-btn px-3.5 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold flex-shrink-0">
+                        Hapus
+                    </button>
+                `;
+                row.querySelector(".pkg-name-input").addEventListener("input", (e) => {
+                    draftSettings.packages[idx].name = e.target.value;
+                });
+                row.querySelector(".pkg-desc-input").addEventListener("input", (e) => {
+                    draftSettings.packages[idx].desc = e.target.value;
+                });
+                row.querySelector(".pkg-quota-input").addEventListener("input", (e) => {
+                    const val = parseInt(e.target.value, 10);
+                    draftSettings.packages[idx].quota = isNaN(val) || val < 0 ? 0 : val;
+                });
+                row.querySelector(".pkg-del-btn").addEventListener("click", () => {
+                    if (draftSettings.packages.length <= 1) {
+                        showToast("Minimal harus ada 1 paket bimbel.", "warning");
+                        return;
+                    }
+                    draftSettings.packages.splice(idx, 1);
+                    renderSettingsPackages();
+                });
+                container.appendChild(row);
+            });
+        }
+
+        document.getElementById("btnAddPackage").addEventListener("click", () => {
+            draftSettings.packages.push({
+                id: generateId("pkg"),
+                name: "Paket Bimbel Baru",
+                desc: "Keterangan paket baru",
+                quota: 100
+            });
+            renderSettingsPackages();
+        });
+
+        function renderSettingsPathways() {
+            const container = document.getElementById("settingsPathwaysList");
+            container.innerHTML = "";
+
+            draftSettings.pathways.forEach((pathway, pIdx) => {
+                const card = document.createElement("div");
+                card.className = "rounded-2xl border border-skybrand-200 bg-skybrand-50/30 p-4 sm:p-5 space-y-4";
+
+                const headerHtml = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-skybrand-100 pb-3">
+                        <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5 min-w-[220px]">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Nama Pilihan Jalur</label>
+                                <input type="text" value="${escapeHtml(pathway.name)}"
+                                    class="pw-name-input w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm font-bold focus:border-skybrand-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Label / Badge</label>
+                                <input type="text" value="${escapeHtml(pathway.badge || "")}" placeholder="Contoh: Gratis / Berbayar"
+                                    class="pw-badge-input w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:border-skybrand-500 outline-none">
+                            </div>
+                        </div>
+                        <button type="button" class="pw-del-btn px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold self-end">
+                            Hapus Jalur
+                        </button>
+                    </div>
+                `;
+
+                const reqItemsHtml = (pathway.requirements || []).map((reqText, rIdx) => `
+                    <div class="flex gap-2 items-center">
+                        <span class="text-xs font-bold text-skybrand-700 w-5 text-center">${rIdx + 1}.</span>
+                        <input type="text" data-req-idx="${rIdx}" value="${escapeHtml(reqText)}"
+                            class="pw-req-input flex-1 px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm focus:border-skybrand-500 outline-none">
+                        <button type="button" data-del-req="${rIdx}" class="px-2.5 py-2 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-bold">✕</button>
+                    </div>
+                `).join("");
+
+                const slotItemsHtml = (pathway.uploadSlots || []).map((slot, sIdx) => `
+                    <div class="flex gap-2 items-center">
+                        <span class="text-xs font-bold text-amber-700 w-5 text-center">📷</span>
+                        <input type="text" data-slot-idx="${sIdx}" value="${escapeHtml(slot.label)}" placeholder="Judul kolom upload gambar..."
+                            class="pw-slot-input flex-1 px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm focus:border-skybrand-500 outline-none">
+                        <button type="button" data-del-slot="${sIdx}" class="px-2.5 py-2 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-bold">✕</button>
+                    </div>
+                `).join("");
+
+                card.innerHTML = `
+                    ${headerHtml}
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div class="bg-white rounded-xl border border-slate-200 p-3.5 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-700 uppercase">Daftar Persyaratan</span>
+                                <button type="button" class="pw-add-req text-xs font-bold text-skybrand-600 hover:text-skybrand-700">+ Tambah Syarat</button>
+                            </div>
+                            <div class="space-y-2">${reqItemsHtml || `<p class="text-xs text-slate-400">Belum ada syarat.</p>`}</div>
+                        </div>
+
+                        <div class="bg-white rounded-xl border border-slate-200 p-3.5 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-700 uppercase">Kolom Upload Gambar (Kompres Otomatis)</span>
+                                <button type="button" class="pw-add-slot text-xs font-bold text-amber-700 hover:text-amber-800">+ Tambah Kolom Upload</button>
+                            </div>
+                            <div class="space-y-2">${slotItemsHtml || `<p class="text-xs text-slate-400">Tidak ada kolom upload gambar.</p>`}</div>
+                        </div>
+                    </div>
+                `;
+
+                card.querySelector(".pw-name-input").addEventListener("input", (e) => {
+                    draftSettings.pathways[pIdx].name = e.target.value;
+                });
+                card.querySelector(".pw-badge-input").addEventListener("input", (e) => {
+                    draftSettings.pathways[pIdx].badge = e.target.value;
+                });
+                card.querySelector(".pw-del-btn").addEventListener("click", () => {
+                    if (draftSettings.pathways.length <= 1) {
+                        showToast("Minimal harus ada 1 pilihan jalur pendaftaran.", "warning");
+                        return;
+                    }
+                    draftSettings.pathways.splice(pIdx, 1);
+                    renderSettingsPathways();
+                });
+
+                card.querySelector(".pw-add-req").addEventListener("click", () => {
+                    draftSettings.pathways[pIdx].requirements.push("Persyaratan baru");
+                    renderSettingsPathways();
+                });
+
+                card.querySelectorAll(".pw-req-input").forEach((inp) => {
+                    inp.addEventListener("input", (e) => {
+                        const rIdx = Number(e.target.dataset.reqIdx);
+                        draftSettings.pathways[pIdx].requirements[rIdx] = e.target.value;
+                    });
+                });
+
+                card.querySelectorAll("[data-del-req]").forEach((btn) => {
+                    btn.addEventListener("click", (e) => {
+                        const rIdx = Number(e.target.dataset.delReq);
+                        draftSettings.pathways[pIdx].requirements.splice(rIdx, 1);
+                        renderSettingsPathways();
+                    });
+                });
+
+                card.querySelector(".pw-add-slot").addEventListener("click", () => {
+                    draftSettings.pathways[pIdx].uploadSlots.push({
+                        id: generateId("slot"),
+                        label: "Upload Bukti Gambar Baru"
+                    });
+                    renderSettingsPathways();
+                });
+
+                card.querySelectorAll(".pw-slot-input").forEach((inp) => {
+                    inp.addEventListener("input", (e) => {
+                        const sIdx = Number(e.target.dataset.slotIdx);
+                        draftSettings.pathways[pIdx].uploadSlots[sIdx].label = e.target.value;
+                    });
+                });
+
+                card.querySelectorAll("[data-del-slot]").forEach((btn) => {
+                    btn.addEventListener("click", (e) => {
+                        const sIdx = Number(e.target.dataset.delSlot);
+                        draftSettings.pathways[pIdx].uploadSlots.splice(sIdx, 1);
+                        renderSettingsPathways();
+                    });
+                });
+
+                container.appendChild(card);
+            });
+        }
+
+        document.getElementById("btnAddPathway").addEventListener("click", () => {
+            draftSettings.pathways.push({
+                id: generateId("path"),
+                name: "Jalur Pendaftaran Baru",
+                badge: "Pilihan Baru",
+                requirements: ["Lengkapi persyaratan berikut"],
+                uploadSlots: [{ id: generateId("slot"), label: "Upload Bukti Persyaratan" }]
+            });
+            renderSettingsPathways();
+        });
+
+        document.getElementById("btnSaveAllConfig").addEventListener("click", async () => {
+            if (draftSettings.packages.some(p => !p.name.trim())) {
+                showToast("Nama paket bimbel tidak boleh ada yang kosong.", "warning");
+                return;
+            }
+            if (draftSettings.pathways.some(p => !p.name.trim())) {
+                showToast("Nama pilihan jalur tidak boleh ada yang kosong.", "warning");
+                return;
+            }
+            try {
+                await saveSettings(structuredCloneSafe(draftSettings));
+                renderAdminStatistics();
+                showToast("Semua perubahan paket, kuota, jalur & syarat berhasil disimpan ke Firebase!", "success");
+            } catch (err) {
+                console.error(err);
+                showToast("Gagal menyimpan perubahan ke Firebase.", "error");
+            }
+        });
+
+        document.getElementById("btnResetDefaults").addEventListener("click", async () => {
+            const ok = await showConfirm("Reset Pengaturan", "Kembalikan semua pengaturan (judul, paket Try Out AKBAR SKD CPNS, kuota, jalur, template WA, password 2000) ke pengaturan awal? Data pendaftar tidak akan terhapus.");
+            if (!ok) return;
+            try {
+                await saveSettings(structuredCloneSafe(DEFAULT_SETTINGS));
+                renderSettingsTab();
+                renderAdminStatistics();
+                showToast("Pengaturan berhasil dikembalikan ke awal.", "info");
+            } catch (err) {
+                console.error(err);
+                showToast("Gagal mereset pengaturan di Firebase.", "error");
+            }
+        });
+
+        /* =========================================================
+         * 12. EXPOSE HANDLERS FOR INLINE ATTRIBUTES & INITIALIZE
+         * ========================================================= */
+        window.openModal = openModal;
+        window.closeModal = closeModal;
+        window.openImageModal = openImageModal;
+        window.openVerifyModal = openVerifyModal;
+        window.sendStudentAccountWa = sendStudentAccountWa;
+        window.deleteApplicant = deleteApplicant;
+
+        window.addEventListener("DOMContentLoaded", () => {
+            applyBrandHeader();
+            renderPackageCards();
+            renderPathwayOptions();
+            startRealtimeSettingsListener();
+            startRealtimeRegistrationsListener();
+        });
+    </script>
+</body>
+</html>
