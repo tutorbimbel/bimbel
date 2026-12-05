@@ -429,6 +429,11 @@
                     <span>Arsip Terverifikasi</span>
                     <span id="badgeVerifiedCount" class="px-2 py-0.5 rounded-full text-xs bg-emerald-100 text-emerald-700">0</span>
                 </button>
+                <button type="button" data-admin-tab="rejected"
+                    class="admin-tab-btn flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-skybrand-50">
+                    <span>Riwayat Akun Ditolak</span>
+                    <span id="badgeRejectedCount" class="px-2 py-0.5 rounded-full text-xs bg-rose-100 text-rose-700">0</span>
+                </button>
                 <button type="button" data-admin-tab="settings"
                     class="admin-tab-btn flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-skybrand-50">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
@@ -454,7 +459,7 @@
 
                     <!-- Responsive Table -->
                     <div class="overflow-x-auto rounded-xl border border-slate-200">
-                        <table class="w-full text-left border-collapse min-w-[760px]">
+                        <table class="w-full text-left border-collapse min-w-[820px]">
                             <thead>
                                 <tr class="bg-skybrand-50 text-skybrand-900 text-xs uppercase tracking-wider font-bold border-b border-skybrand-100">
                                     <th class="py-3.5 px-4">Waktu & Nama</th>
@@ -501,7 +506,7 @@
 
                     <!-- Responsive Table -->
                     <div class="overflow-x-auto rounded-xl border border-slate-200">
-                        <table class="w-full text-left border-collapse min-w-[820px]">
+                        <table class="w-full text-left border-collapse min-w-[860px]">
                             <thead>
                                 <tr class="bg-emerald-50 text-emerald-900 text-xs uppercase tracking-wider font-bold border-b border-emerald-100">
                                     <th class="py-3.5 px-4">Nama & WA</th>
@@ -521,7 +526,54 @@
             </section>
 
             <!-- ===================================================== -->
-            <!-- TAB 3: PENGATURAN ADMIN                               -->
+            <!-- TAB 3: RIWAYAT AKUN DITOLAK                           -->
+            <!-- ===================================================== -->
+            <section id="tabRejected" class="admin-tab-panel hidden space-y-4">
+                <div class="bg-white rounded-2xl border border-skybrand-100 shadow-sm p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-display font-bold text-lg text-slate-900">Riwayat Akun Ditolak</h2>
+                            <p class="text-xs text-slate-500">Daftar pendaftar yang ditolak, diurutkan otomatis sesuai waktu penolakan terbaru.</p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-2.5 flex-wrap">
+                            <input type="text" id="searchRejected" placeholder="Cari nama, WA, paket, atau alasan..."
+                                class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-skybrand-500 focus:ring-2 focus:ring-skybrand-100 outline-none w-full sm:w-60">
+                            <button type="button" id="btnExportRejectedPdf"
+                                class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-sunbrand-400 to-sunbrand-500 hover:from-sunbrand-500 hover:to-amber-500 text-slate-900 font-bold text-sm shadow-sm transition flex items-center justify-center gap-2 active:scale-[0.98]">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                <span>Download Rekap PDF</span>
+                            </button>
+                            <button type="button" id="btnDeleteAllRejected"
+                                class="px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2 active:scale-[0.98]">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                <span>Hapus Semua Ditolak</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Responsive Table -->
+                    <div class="overflow-x-auto rounded-xl border border-slate-200">
+                        <table class="w-full text-left border-collapse min-w-[900px]">
+                            <thead>
+                                <tr class="bg-rose-50 text-rose-900 text-xs uppercase tracking-wider font-bold border-b border-rose-100">
+                                    <th class="py-3.5 px-4">Waktu & Nama</th>
+                                    <th class="py-3.5 px-4">Alamat</th>
+                                    <th class="py-3.5 px-4">Paket & Jalur</th>
+                                    <th class="py-3.5 px-4">Alasan Ditolak</th>
+                                    <th class="py-3.5 px-4">Bukti</th>
+                                    <th class="py-3.5 px-4 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rejectedTableBody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Rows injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================== -->
+            <!-- TAB 4: PENGATURAN ADMIN                               -->
             <!-- ===================================================== -->
             <section id="tabSettings" class="admin-tab-panel hidden space-y-6">
                 <!-- Card 1: Identitas Website & Keamanan -->
@@ -560,9 +612,9 @@
                 <div class="bg-white rounded-2xl border border-skybrand-100 shadow-sm p-5 sm:p-6 space-y-5">
                     <div class="border-b border-slate-100 pb-3">
                         <h3 class="font-display font-bold text-lg text-slate-900">Edit Keterangan Pesan WhatsApp</h3>
-                        <p class="text-xs text-slate-500">Atur teks otomatis saat pendaftar konfirmasi ke WhatsApp admin dan saat admin mengirimkan akun ke nomor pendaftar.</p>
+                        <p class="text-xs text-slate-500">Atur teks otomatis saat pendaftar konfirmasi ke WhatsApp admin, saat admin mengirimkan akun ke nomor pendaftar, dan saat pendaftar ditolak.</p>
                     </div>
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
                         <div class="space-y-2">
                             <label for="setWaConfirmTemplate" class="block text-sm font-semibold text-slate-700">
                                 Keterangan Saat Pendaftar Konfirmasi ke WA Admin
@@ -593,6 +645,22 @@
                                 <code class="px-1 py-0.5 bg-slate-100 rounded text-emerald-700 font-semibold">{password}</code>,
                                 <code class="px-1 py-0.5 bg-slate-100 rounded text-emerald-700 font-semibold">{wa}</code>,
                                 <code class="px-1 py-0.5 bg-slate-100 rounded text-emerald-700 font-semibold">{alamat}</code>
+                            </p>
+                        </div>
+                        <div class="space-y-2">
+                            <label for="setWaRejectTemplate" class="block text-sm font-semibold text-slate-700">
+                                Keterangan Saat Pendaftar Ditolak (Kirim ke WA Pendaftar)
+                            </label>
+                            <textarea id="setWaRejectTemplate" rows="6"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-rose-500 outline-none text-sm leading-relaxed resize-y"></textarea>
+                            <p class="text-[11px] text-slate-500 leading-relaxed">
+                                Variabel tersedia: <code class="px-1 py-0.5 bg-slate-100 rounded text-rose-700 font-semibold">{paket}</code>,
+                                <code class="px-1 py-0.5 bg-slate-100 rounded text-rose-700 font-semibold">{alasan}</code>,
+                                <code class="px-1 py-0.5 bg-slate-100 rounded text-rose-700 font-semibold">{nama}</code>,
+                                <code class="px-1 py-0.5 bg-slate-100 rounded text-rose-700 font-semibold">{jalur}</code>,
+                                <code class="px-1 py-0.5 bg-slate-100 rounded text-rose-700 font-semibold">{wa}</code>,
+                                <code class="px-1 py-0.5 bg-slate-100 rounded text-rose-700 font-semibold">{alamat}</code>,
+                                <code class="px-1 py-0.5 bg-slate-100 rounded text-rose-700 font-semibold">{brand}</code>
                             </p>
                         </div>
                     </div>
@@ -711,12 +779,12 @@
         </div>
     </div>
 
-    <!-- 3. Verify & Send Student Account Modal -->
+    <!-- 3. Verify Modal (Decision: Diterima / Ditolak -> Accept Form or Reject Form) -->
     <div id="verifyModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-skybrand-100 fade-slide-in space-y-5">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div>
-                    <h3 class="font-display font-bold text-lg text-slate-900">Verifikasi & Beri Akun Siswa</h3>
+                    <h3 id="verifyModalTitle" class="font-display font-bold text-lg text-slate-900">Keputusan Verifikasi</h3>
                     <p id="verifyApplicantSummary" class="text-xs text-skybrand-700 font-medium mt-0.5"></p>
                 </div>
                 <button type="button" onclick="closeModal('verifyModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
@@ -724,8 +792,27 @@
                 </button>
             </div>
 
-            <form id="verifyForm" class="space-y-4">
-                <input type="hidden" id="verifyRegId">
+            <input type="hidden" id="verifyRegId">
+
+            <!-- STEP 1: PILIHAN DITERIMA ATAU DITOLAK -->
+            <div id="verifyStepDecision" class="space-y-4">
+                <p class="text-sm text-slate-600">Pilih status verifikasi untuk pendaftar ini:</p>
+                <div class="grid grid-cols-2 gap-3">
+                    <button type="button" id="btnChooseAccept"
+                        class="py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-bold text-sm shadow-md transition flex flex-col items-center justify-center gap-1.5 active:scale-[0.98]">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        <span>Diterima</span>
+                    </button>
+                    <button type="button" id="btnChooseReject"
+                        class="py-3.5 px-4 rounded-2xl bg-gradient-to-r from-rose-500 to-rose-600 hover:from-rose-600 hover:to-rose-700 text-white font-bold text-sm shadow-md transition flex flex-col items-center justify-center gap-1.5 active:scale-[0.98]">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                        <span>Ditolak</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 2A: FORM DITERIMA (Buat Akun Siswa) -->
+            <form id="verifyForm" class="hidden space-y-4">
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
                         <label for="verifyUsername" class="text-sm font-semibold text-slate-700">Username / Akun Siswa <span class="text-rose-500">*</span></label>
@@ -751,6 +838,36 @@
                     <button type="button" id="btnVerifyOnly"
                         class="w-full py-2.5 px-4 rounded-xl bg-skybrand-50 hover:bg-skybrand-100 text-skybrand-700 font-semibold text-sm transition">
                         Verifikasi & Arsipkan Saja (Tanpa Buka WA)
+                    </button>
+                    <button type="button" id="btnBackFromAccept"
+                        class="w-full py-2 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 font-semibold text-xs transition">
+                        ← Kembali ke Pilihan
+                    </button>
+                </div>
+            </form>
+
+            <!-- STEP 2B: FORM DITOLAK (Alasan Penolakan & Langsung WA Pendaftar) -->
+            <form id="rejectForm" class="hidden space-y-4">
+                <div>
+                    <label for="rejectReasonInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                        Alasan Gagal / Ditolak <span class="text-rose-500">*</span>
+                    </label>
+                    <textarea id="rejectReasonInput" rows="3" required placeholder="Contoh: bukti transfer tidak jelas / belum follow akun resmi"
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-rose-500 focus:ring-2 focus:ring-rose-100 outline-none text-sm resize-y"></textarea>
+                </div>
+                <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-xs text-rose-800 space-y-1">
+                    <p class="font-bold">Pratinjau Pesan WhatsApp:</p>
+                    <p id="rejectMessagePreview" class="whitespace-pre-wrap leading-relaxed"></p>
+                </div>
+                <div class="pt-1 flex flex-col gap-2.5">
+                    <button type="submit"
+                        class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-rose-500 to-rose-600 hover:from-rose-600 hover:to-rose-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2z"/></svg>
+                        <span>Tolak & Langsung Kirim ke WA Pendaftar</span>
+                    </button>
+                    <button type="button" id="btnBackFromReject"
+                        class="w-full py-2 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 font-semibold text-xs transition">
+                        ← Kembali ke Pilihan
                     </button>
                 </div>
             </form>
@@ -855,6 +972,8 @@ Username / Akun: *{username}*
 Password: *{password}*
 
 Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
+            waRejectTemplate:
+`Mohon maaf pendaftaran anda pada paket {paket} GAGAL, dikarenakan {alasan}`,
             packages: [
                 {
                     id: "pkg_tryout_skd",
@@ -898,6 +1017,7 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
         // Global Reactive State
         let appSettings = loadCachedSettings();
         let registrationsCache = []; // Sorted newest first!
+        let hasInitialRegistrationsLoaded = false;
         let selectedPackageId = "";
         let selectedPathwayId = "";
         let uploadedImagesTemp = {}; // { slotId: { slotId, label, fileName, dataUrl, originalSizeKB, compressedSizeKB } }
@@ -1045,6 +1165,9 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
                 waAccountTemplate: typeof parsed.waAccountTemplate === "string" && parsed.waAccountTemplate.trim()
                     ? parsed.waAccountTemplate
                     : DEFAULT_SETTINGS.waAccountTemplate,
+                waRejectTemplate: typeof parsed.waRejectTemplate === "string" && parsed.waRejectTemplate.trim()
+                    ? parsed.waRejectTemplate
+                    : DEFAULT_SETTINGS.waRejectTemplate,
                 packages: pkgs,
                 pathways: Array.isArray(parsed.pathways) && parsed.pathways.length
                     ? parsed.pathways
@@ -1083,7 +1206,6 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
 
             unsubscribeSettings = onSnapshot(SETTINGS_DOC_REF, async (snap) => {
                 if (!snap.exists()) {
-                    // Seed default settings into Firestore neatly on first run
                     try {
                         await setDoc(SETTINGS_DOC_REF, {
                             ...structuredCloneSafe(DEFAULT_SETTINGS),
@@ -1134,6 +1256,7 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
                     items.push({ id: docSnap.id, ...docSnap.data() });
                 });
                 registrationsCache = sortRegistrationsNewestFirst(items);
+                hasInitialRegistrationsLoaded = true;
 
                 // Automatically update public quota & admin dashboard in real-time
                 renderPackageCards();
@@ -1141,27 +1264,12 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
                     renderAdminStatistics();
                     renderPendingTable();
                     renderVerifiedTable();
+                    renderRejectedTable();
                 }
             }, (err) => {
                 console.error("Firestore registrations listener error:", err);
                 showToast("Koneksi real-time database pendaftar terganggu. Periksa rules Firestore.", "error");
             });
-        }
-
-        async function getAllRegistrations() {
-            try {
-                const q = query(REGISTRATIONS_COL_REF, orderBy("createdAtMs", "desc"));
-                const snap = await getDocs(q);
-                const items = [];
-                snap.forEach((docSnap) => {
-                    items.push({ id: docSnap.id, ...docSnap.data() });
-                });
-                registrationsCache = sortRegistrationsNewestFirst(items);
-                return registrationsCache;
-            } catch (err) {
-                console.error("Gagal mengambil data registrations dari Firebase:", err);
-                return registrationsCache;
-            }
         }
 
         async function putRegistration(record) {
@@ -1176,7 +1284,7 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
 
         async function cleanupStorageImages(images) {
             if (!Array.isArray(images)) return;
-            for (const img of images) {
+            await Promise.all(images.map(async (img) => {
                 if (img && img.storagePath) {
                     try {
                         await deleteObject(storageRef(storage, img.storagePath));
@@ -1184,7 +1292,7 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
                         console.warn("Lewati hapus file Storage:", err);
                     }
                 }
-            }
+            }));
         }
 
         async function deleteRegistrationById(id) {
@@ -1199,7 +1307,6 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
             if (!ids || !ids.length) return;
             const targets = registrationsCache.filter(r => ids.includes(r.id));
 
-            // Firestore batch delete (max 500 ops per batch)
             for (let i = 0; i < ids.length; i += 450) {
                 const chunk = ids.slice(i, i + 450);
                 const batch = writeBatch(db);
@@ -1209,18 +1316,14 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
                 await batch.commit();
             }
 
-            for (const item of targets) {
-                if (item.images) {
-                    await cleanupStorageImages(item.images);
-                }
-            }
+            await Promise.all(targets.map((item) => item.images ? cleanupStorageImages(item.images) : Promise.resolve()));
         }
 
         /* =========================================================
-         * 5. AUTO IMAGE COMPRESSION + FIREBASE STORAGE UPLOAD
-         *    Mengompres gambar secara otomatis agar ringan & efisien,
-         *    lalu mengunggah ke Firebase Storage (dengan fallback aman
-         *    DataURL terkompresi ke Firestore jika Storage diblokir).
+         * 5. AUTO IMAGE COMPRESSION + PARALLEL FIREBASE UPLOAD
+         *    Cepat & ringan: kompresi langsung saat pilih file,
+         *    lalu unggah paralel ke Firebase Storage dengan timeout
+         *    cepat (2.5 detik) & fallback langsung ke Firestore.
          * ========================================================= */
         function dataUrlToBlob(dataUrl) {
             const parts = dataUrl.split(",");
@@ -1259,7 +1362,7 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
                     img.onerror = () => reject(new Error("File bukan gambar yang valid."));
                     img.onload = () => {
                         try {
-                            const maxDim = 900;
+                            const maxDim = 800;
                             let width = img.width;
                             let height = img.height;
 
@@ -1277,15 +1380,14 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
                             canvas.width = width;
                             canvas.height = height;
                             const ctx = canvas.getContext("2d");
-                            // Fill white background so transparent PNG converts cleanly to JPEG
                             ctx.fillStyle = "#ffffff";
                             ctx.fillRect(0, 0, width, height);
                             ctx.drawImage(img, 0, 0, width, height);
 
-                            // Adaptive compression to save space efficiently (target <= 180 KB)
-                            let quality = 0.72;
+                            // Adaptive compression (target <= 120 KB for ultra-fast submission)
+                            let quality = 0.7;
                             let compressedDataUrl = canvas.toDataURL("image/jpeg", quality);
-                            while (compressedDataUrl.length > 240000 && quality > 0.42) {
+                            while (compressedDataUrl.length > 160000 && quality > 0.4) {
                                 quality -= 0.1;
                                 compressedDataUrl = canvas.toDataURL("image/jpeg", quality);
                             }
@@ -1313,9 +1415,10 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
         }
 
         async function uploadCompressedImagesToFirebase(regId, tempImages) {
-            const resultList = [];
+            if (!tempImages.length) return [];
 
-            for (const item of tempImages) {
+            // Parallel upload for maximum speed
+            return await Promise.all(tempImages.map(async (item) => {
                 let finalUrl = item.dataUrl;
                 let finalStoragePath = null;
 
@@ -1324,24 +1427,23 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
                     const filePath = `registrations/${regId}/${item.slotId}.jpg`;
                     const fileRef = storageRef(storage, filePath);
 
-                    // Timeout guard (8s) so registration never hangs if Storage rules/CORS block it
                     const uploadPromise = (async () => {
                         await uploadBytes(fileRef, blob, { contentType: "image/jpeg" });
                         return await getDownloadURL(fileRef);
                     })();
 
+                    // Short 2.5s timeout guard so submission never stalls
                     const timeoutPromise = new Promise((_, reject) =>
-                        setTimeout(() => reject(new Error("Storage upload timeout")), 8000)
+                        setTimeout(() => reject(new Error("Storage upload timeout")), 2500)
                     );
 
                     finalUrl = await Promise.race([uploadPromise, timeoutPromise]);
                     finalStoragePath = filePath;
                 } catch (err) {
-                    // Fallback: data gambar tetap tersimpan rapi di Firestore dalam versi terkompresi
-                    console.warn("Firebase Storage dilewati, menyimpan gambar terkompresi langsung ke Firestore:", err.message);
+                    console.warn("Menyimpan gambar terkompresi langsung ke Firestore agar pengiriman cepat:", err.message);
                 }
 
-                resultList.push({
+                return {
                     slotId: item.slotId,
                     label: item.label,
                     fileName: item.fileName,
@@ -1349,10 +1451,8 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
                     storagePath: finalStoragePath,
                     originalSizeKB: item.originalSizeKB || 0,
                     compressedSizeKB: item.compressedSizeKB || 0
-                });
-            }
-
-            return resultList;
+                };
+            }));
         }
 
         /* =========================================================
@@ -1597,52 +1697,54 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
                 return;
             }
 
+            const pkg = appSettings.packages.find(p => p.id === selectedPackageId);
+            if (!pkg) {
+                showToast("Silakan pilih paket bimbel yang tersedia terlebih dahulu.", "warning");
+                return;
+            }
+
+            if (isPackageQuotaFull(pkg)) {
+                renderPackageCards();
+                showToast(`Maaf, pendaftaran paket "${pkg.name}" sudah tutup (kuota habis).`, "error");
+                return;
+            }
+
+            const pathway = appSettings.pathways.find(p => p.id === selectedPathwayId);
+            if (!pathway) {
+                showToast("Silakan pilih jalur pendaftaran (Daftar Gratis / Daftar Berbayar).", "warning");
+                return;
+            }
+
+            const requiredSlots = pathway.uploadSlots || [];
+            const tempUploadedList = [];
+            for (const slot of requiredSlots) {
+                if (!uploadedImagesTemp[slot.id]) {
+                    showToast(`Harap upload bukti: ${slot.label}`, "warning");
+                    return;
+                }
+                tempUploadedList.push(uploadedImagesTemp[slot.id]);
+            }
+
             const submitBtn = document.getElementById("submitRegBtn");
             const originalBtnHtml = submitBtn.innerHTML;
             submitBtn.disabled = true;
-            submitBtn.classList.add("opacity-70");
-            submitBtn.innerHTML = `<span>Menyimpan ke Database...</span>`;
+            submitBtn.classList.add("opacity-75", "cursor-wait");
+            submitBtn.innerHTML = `
+                <svg class="w-5 h-5 animate-spin text-sunbrand-300" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                </svg>
+                <span>Mengirim Pendaftaran...</span>
+            `;
 
             try {
-                // Refresh latest registrations from Firestore to ensure accurate quota validation
-                await getAllRegistrations();
-
-                const pkg = appSettings.packages.find(p => p.id === selectedPackageId);
-                if (!pkg) {
-                    showToast("Silakan pilih paket bimbel yang tersedia terlebih dahulu.", "warning");
-                    return;
-                }
-
-                if (isPackageQuotaFull(pkg)) {
-                    renderPackageCards();
-                    showToast(`Maaf, pendaftaran paket "${pkg.name}" sudah tutup (kuota habis).`, "error");
-                    return;
-                }
-
-                const pathway = appSettings.pathways.find(p => p.id === selectedPathwayId);
-                if (!pathway) {
-                    showToast("Silakan pilih jalur pendaftaran (Daftar Gratis / Daftar Berbayar).", "warning");
-                    return;
-                }
-
-                const requiredSlots = pathway.uploadSlots || [];
-                const tempUploadedList = [];
-                for (const slot of requiredSlots) {
-                    if (!uploadedImagesTemp[slot.id]) {
-                        showToast(`Harap upload bukti: ${slot.label}`, "warning");
-                        return;
-                    }
-                    tempUploadedList.push(uploadedImagesTemp[slot.id]);
-                }
-
                 const regId = generateId("reg");
                 const nowIso = new Date().toISOString();
                 const nowMs = Date.now();
 
-                // Upload compressed images to Firebase Storage (or fallback safely to compressed Firestore DataURL)
+                // Upload compressed images in parallel (using real-time cache instead of re-fetching full DB)
                 const finalImages = await uploadCompressedImagesToFirebase(regId, tempUploadedList);
 
-                // Cleanly structured Firestore document
                 const newRecord = {
                     id: regId,
                     name,
@@ -1656,9 +1758,12 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
                     status: "pending",
                     studentUsername: "",
                     studentPassword: "",
+                    rejectionReason: "",
                     createdAt: nowIso,
                     createdAtMs: nowMs,
-                    verifiedAt: null
+                    verifiedAt: null,
+                    rejectedAt: null,
+                    rejectedAtMs: null
                 };
 
                 await putRegistration(newRecord);
@@ -1678,7 +1783,7 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
                 showToast("Terjadi kesalahan saat menyimpan data ke Firebase. Periksa koneksi atau rules Firestore.", "error");
             } finally {
                 submitBtn.disabled = false;
-                submitBtn.classList.remove("opacity-70");
+                submitBtn.classList.remove("opacity-75", "cursor-wait");
                 submitBtn.innerHTML = originalBtnHtml;
             }
         });
@@ -1756,6 +1861,7 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
             renderAdminStatistics();
             renderPendingTable();
             renderVerifiedTable();
+            renderRejectedTable();
             renderSettingsTab();
         }
 
@@ -1790,6 +1896,10 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
                 document.querySelectorAll(".admin-tab-panel").forEach(p => p.classList.add("hidden"));
                 if (targetTab === "pending") document.getElementById("tabPending").classList.remove("hidden");
                 if (targetTab === "verified") document.getElementById("tabVerified").classList.remove("hidden");
+                if (targetTab === "rejected") {
+                    document.getElementById("tabRejected").classList.remove("hidden");
+                    renderRejectedTable();
+                }
                 if (targetTab === "settings") {
                     document.getElementById("tabSettings").classList.remove("hidden");
                     renderSettingsTab();
@@ -1804,12 +1914,14 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
             const total = registrationsCache.length;
             const pendingList = registrationsCache.filter(r => r.status === "pending");
             const verifiedList = registrationsCache.filter(r => r.status === "verified");
+            const rejectedList = registrationsCache.filter(r => r.status === "rejected");
 
             document.getElementById("statTotal").textContent = total;
             document.getElementById("statPending").textContent = pendingList.length;
             document.getElementById("statVerified").textContent = verifiedList.length;
             document.getElementById("badgePendingCount").textContent = pendingList.length;
             document.getElementById("badgeVerifiedCount").textContent = verifiedList.length;
+            document.getElementById("badgeRejectedCount").textContent = rejectedList.length;
 
             // Pathway Breakdown
             const pathwayCounts = {};
@@ -1876,6 +1988,7 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
                 .filter(r => !keyword ||
                     (r.name || "").toLowerCase().includes(keyword) ||
                     (r.wa || "").toLowerCase().includes(keyword) ||
+                    (r.address || "").toLowerCase().includes(keyword) ||
                     (r.packageName || "").toLowerCase().includes(keyword) ||
                     (r.pathwayName || "").toLowerCase().includes(keyword)
                 );
@@ -1888,27 +2001,27 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
             tbody.innerHTML = list.map((reg) => `
                 <tr class="hover:bg-skybrand-50/40 transition">
                     <td class="py-3.5 px-4 align-top">
-                        <p class="font-bold text-slate-900">${escapeHtml(reg.name)}</p>
+                        <p class="font-bold text-slate-900 whitespace-normal break-words">${escapeHtml(reg.name)}</p>
                         <p class="text-xs text-skybrand-700 font-medium mt-0.5">${escapeHtml(reg.wa)}</p>
                         <p class="text-[11px] text-slate-400 mt-0.5">${formatDateTime(reg.createdAt)}</p>
                     </td>
-                    <td class="py-3.5 px-4 align-top text-slate-600 max-w-[200px]">
-                        <p class="line-clamp-2 text-xs leading-relaxed">${escapeHtml(reg.address)}</p>
+                    <td class="py-3.5 px-4 align-top text-slate-700 min-w-[240px] max-w-[360px]">
+                        <p class="text-xs leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(reg.address)}</p>
                     </td>
                     <td class="py-3.5 px-4 align-top">
-                        <span class="inline-block px-2.5 py-1 rounded-lg bg-skybrand-100 text-skybrand-800 text-xs font-semibold">
+                        <span class="inline-block px-2.5 py-1 rounded-lg bg-skybrand-100 text-skybrand-800 text-xs font-semibold whitespace-normal break-words">
                             ${escapeHtml(reg.packageName)}
                         </span>
                     </td>
                     <td class="py-3.5 px-4 align-top">
-                        <span class="inline-block px-2.5 py-1 rounded-lg bg-sunbrand-100 text-amber-900 text-xs font-semibold">
+                        <span class="inline-block px-2.5 py-1 rounded-lg bg-sunbrand-100 text-amber-900 text-xs font-semibold whitespace-normal break-words">
                             ${escapeHtml(reg.pathwayName)}
                         </span>
                     </td>
                     <td class="py-3.5 px-4 align-top">
                         ${reg.images && reg.images.length
                             ? `<button type="button" onclick="openImageModal('${escapeHtml(reg.id)}')"
-                                class="px-3 py-1.5 rounded-lg bg-white border border-skybrand-300 hover:bg-skybrand-50 text-skybrand-700 text-xs font-bold transition shadow-sm">
+                                class="px-3 py-1.5 rounded-lg bg-white border border-skybrand-300 hover:bg-skybrand-50 text-skybrand-700 text-xs font-bold transition shadow-sm whitespace-nowrap">
                                 Lihat Bukti (${reg.images.length})
                                </button>`
                             : `<span class="text-xs text-slate-400">Tidak ada gambar</span>`
@@ -1937,6 +2050,7 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
                 .filter(r => !keyword ||
                     (r.name || "").toLowerCase().includes(keyword) ||
                     (r.wa || "").toLowerCase().includes(keyword) ||
+                    (r.address || "").toLowerCase().includes(keyword) ||
                     (r.packageName || "").toLowerCase().includes(keyword) ||
                     (r.studentUsername || "").toLowerCase().includes(keyword)
                 );
@@ -1949,12 +2063,12 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
             tbody.innerHTML = list.map((reg) => `
                 <tr class="hover:bg-emerald-50/30 transition">
                     <td class="py-3.5 px-4 align-top">
-                        <p class="font-bold text-slate-900">${escapeHtml(reg.name)}</p>
+                        <p class="font-bold text-slate-900 whitespace-normal break-words">${escapeHtml(reg.name)}</p>
                         <p class="text-xs text-emerald-700 font-medium mt-0.5">${escapeHtml(reg.wa)}</p>
                         <p class="text-[11px] text-slate-400 mt-0.5">Verif: ${formatDateTime(reg.verifiedAt || reg.createdAt)}</p>
                     </td>
-                    <td class="py-3.5 px-4 align-top text-slate-600 max-w-[180px]">
-                        <p class="line-clamp-2 text-xs leading-relaxed">${escapeHtml(reg.address)}</p>
+                    <td class="py-3.5 px-4 align-top text-slate-700 min-w-[220px] max-w-[340px]">
+                        <p class="text-xs leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(reg.address)}</p>
                     </td>
                     <td class="py-3.5 px-4 align-top space-y-1">
                         <div><span class="inline-block px-2 py-0.5 rounded bg-skybrand-100 text-skybrand-800 text-xs font-semibold">${escapeHtml(reg.packageName)}</span></div>
@@ -1969,7 +2083,7 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
                     <td class="py-3.5 px-4 align-top">
                         ${reg.images && reg.images.length
                             ? `<button type="button" onclick="openImageModal('${escapeHtml(reg.id)}')"
-                                class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+                                class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition whitespace-nowrap">
                                 Lihat (${reg.images.length})
                                </button>`
                             : `<span class="text-xs text-slate-400">-</span>`
@@ -1989,8 +2103,81 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
             `).join("");
         }
 
+        function getSortedRejectedList(keyword = "") {
+            const kw = keyword.trim().toLowerCase();
+            return registrationsCache
+                .filter(r => r.status === "rejected")
+                .filter(r => !kw ||
+                    (r.name || "").toLowerCase().includes(kw) ||
+                    (r.wa || "").toLowerCase().includes(kw) ||
+                    (r.address || "").toLowerCase().includes(kw) ||
+                    (r.packageName || "").toLowerCase().includes(kw) ||
+                    (r.pathwayName || "").toLowerCase().includes(kw) ||
+                    (r.rejectionReason || "").toLowerCase().includes(kw)
+                )
+                .sort((a, b) => {
+                    const tA = a.rejectedAtMs || new Date(a.rejectedAt || a.createdAt || 0).getTime();
+                    const tB = b.rejectedAtMs || new Date(b.rejectedAt || b.createdAt || 0).getTime();
+                    return tB - tA;
+                });
+        }
+
+        function renderRejectedTable() {
+            const tbody = document.getElementById("rejectedTableBody");
+            const keyword = document.getElementById("searchRejected").value;
+            const list = getSortedRejectedList(keyword);
+
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400">Belum ada riwayat pendaftar yang ditolak.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map((reg) => `
+                <tr class="hover:bg-rose-50/30 transition">
+                    <td class="py-3.5 px-4 align-top">
+                        <p class="font-bold text-slate-900 whitespace-normal break-words">${escapeHtml(reg.name)}</p>
+                        <p class="text-xs text-rose-700 font-medium mt-0.5">${escapeHtml(reg.wa)}</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Daftar: ${formatDateTime(reg.createdAt)}</p>
+                        <p class="text-[11px] text-rose-600 font-semibold mt-0.5">Ditolak: ${formatDateTime(reg.rejectedAt || reg.createdAt)}</p>
+                    </td>
+                    <td class="py-3.5 px-4 align-top text-slate-700 min-w-[220px] max-w-[340px]">
+                        <p class="text-xs leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(reg.address)}</p>
+                    </td>
+                    <td class="py-3.5 px-4 align-top space-y-1">
+                        <div><span class="inline-block px-2 py-0.5 rounded bg-skybrand-100 text-skybrand-800 text-xs font-semibold">${escapeHtml(reg.packageName)}</span></div>
+                        <div><span class="inline-block px-2 py-0.5 rounded bg-sunbrand-100 text-amber-900 text-[11px] font-semibold">${escapeHtml(reg.pathwayName)}</span></div>
+                    </td>
+                    <td class="py-3.5 px-4 align-top min-w-[200px] max-w-[300px]">
+                        <div class="bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-2 text-xs text-rose-800 whitespace-pre-wrap break-words leading-relaxed">
+                            ${escapeHtml(reg.rejectionReason || "-")}
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-4 align-top">
+                        ${reg.images && reg.images.length
+                            ? `<button type="button" onclick="openImageModal('${escapeHtml(reg.id)}')"
+                                class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition whitespace-nowrap">
+                                Lihat (${reg.images.length})
+                               </button>`
+                            : `<span class="text-xs text-slate-400">-</span>`
+                        }
+                    </td>
+                    <td class="py-3.5 px-4 align-top text-right whitespace-nowrap space-x-1.5">
+                        <button type="button" onclick="sendRejectedApplicantWa('${escapeHtml(reg.id)}')"
+                            class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-sm transition">
+                            Kirim WA
+                        </button>
+                        <button type="button" onclick="deleteApplicant('${escapeHtml(reg.id)}')"
+                            class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">
+                            Hapus
+                        </button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
         document.getElementById("searchPending").addEventListener("input", renderPendingTable);
         document.getElementById("searchVerified").addEventListener("input", renderVerifiedTable);
+        document.getElementById("searchRejected").addEventListener("input", renderRejectedTable);
 
         function openImageModal(regId) {
             const reg = registrationsCache.find(r => r.id === regId);
@@ -2012,6 +2199,46 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
             openModal("imagePreviewModal");
         }
 
+        function setVerifyModalStep(step) {
+            const stepDecision = document.getElementById("verifyStepDecision");
+            const stepAccept = document.getElementById("verifyForm");
+            const stepReject = document.getElementById("rejectForm");
+            const titleEl = document.getElementById("verifyModalTitle");
+
+            stepDecision.classList.add("hidden");
+            stepAccept.classList.add("hidden");
+            stepReject.classList.add("hidden");
+
+            if (step === "decision") {
+                titleEl.textContent = "Keputusan Verifikasi";
+                stepDecision.classList.remove("hidden");
+            } else if (step === "accept") {
+                titleEl.textContent = "Verifikasi & Beri Akun Siswa";
+                stepAccept.classList.remove("hidden");
+            } else if (step === "reject") {
+                titleEl.textContent = "Tolak Pendaftaran";
+                stepReject.classList.remove("hidden");
+            }
+        }
+
+        function updateRejectPreview() {
+            const regId = document.getElementById("verifyRegId").value;
+            const reg = registrationsCache.find(r => r.id === regId);
+            if (!reg) return;
+            const reason = document.getElementById("rejectReasonInput").value.trim() || "(alasan gagalnya)";
+            const template = appSettings.waRejectTemplate || DEFAULT_SETTINGS.waRejectTemplate;
+            const msg = applyWaTemplate(template, {
+                paket: reg.packageName,
+                alasan: reason,
+                nama: reg.name,
+                jalur: reg.pathwayName,
+                wa: reg.wa,
+                alamat: reg.address,
+                brand: appSettings.brandTitle
+            });
+            document.getElementById("rejectMessagePreview").textContent = msg;
+        }
+
         function openVerifyModal(regId) {
             const reg = registrationsCache.find(r => r.id === regId);
             if (!reg) return;
@@ -2019,8 +2246,31 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
             document.getElementById("verifyApplicantSummary").textContent = `${reg.name} (${reg.wa}) — ${reg.packageName}`;
             document.getElementById("verifyUsername").value = "";
             document.getElementById("verifyPassword").value = "";
+            document.getElementById("rejectReasonInput").value = "";
+            setVerifyModalStep("decision");
             openModal("verifyModal");
         }
+
+        document.getElementById("btnChooseAccept").addEventListener("click", () => {
+            setVerifyModalStep("accept");
+            setTimeout(() => document.getElementById("verifyUsername").focus(), 50);
+        });
+
+        document.getElementById("btnChooseReject").addEventListener("click", () => {
+            updateRejectPreview();
+            setVerifyModalStep("reject");
+            setTimeout(() => document.getElementById("rejectReasonInput").focus(), 50);
+        });
+
+        document.getElementById("btnBackFromAccept").addEventListener("click", () => {
+            setVerifyModalStep("decision");
+        });
+
+        document.getElementById("btnBackFromReject").addEventListener("click", () => {
+            setVerifyModalStep("decision");
+        });
+
+        document.getElementById("rejectReasonInput").addEventListener("input", updateRejectPreview);
 
         document.getElementById("btnAutoGenCreds").addEventListener("click", () => {
             const regId = document.getElementById("verifyRegId").value;
@@ -2054,7 +2304,6 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
                     verifiedAt
                 });
 
-                // Update local cache immediately so WA message gets fresh credentials instantly
                 reg.status = "verified";
                 reg.studentUsername = username;
                 reg.studentPassword = password;
@@ -2081,6 +2330,66 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
             completeVerification(false);
         });
 
+        function buildRejectedWaUrl(reg, reason) {
+            const studentWaIntl = formatWaNumberToInternational(reg.wa);
+            const template = appSettings.waRejectTemplate || DEFAULT_SETTINGS.waRejectTemplate;
+            const msg = applyWaTemplate(template, {
+                paket: reg.packageName,
+                alasan: reason,
+                nama: reg.name,
+                jalur: reg.pathwayName,
+                wa: reg.wa,
+                alamat: reg.address,
+                brand: appSettings.brandTitle
+            });
+            return `https://wa.me/${studentWaIntl}?text=${encodeURIComponent(msg)}`;
+        }
+
+        document.getElementById("rejectForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const regId = document.getElementById("verifyRegId").value;
+            const reason = document.getElementById("rejectReasonInput").value.trim();
+
+            if (!reason) {
+                showToast("Alasan penolakan wajib diisi!", "warning");
+                document.getElementById("rejectReasonInput").focus();
+                return;
+            }
+
+            const reg = registrationsCache.find(r => r.id === regId);
+            if (!reg) return;
+
+            const rejectedAt = new Date().toISOString();
+            const rejectedAtMs = Date.now();
+            const waUrl = buildRejectedWaUrl(reg, reason);
+
+            // Open WhatsApp immediately within user gesture so browser never blocks popup
+            window.open(waUrl, "_blank");
+
+            try {
+                await updateRegistrationFields(reg.id, {
+                    status: "rejected",
+                    rejectionReason: reason,
+                    rejectedAt,
+                    rejectedAtMs
+                });
+
+                reg.status = "rejected";
+                reg.rejectionReason = reason;
+                reg.rejectedAt = rejectedAt;
+                reg.rejectedAtMs = rejectedAtMs;
+
+                closeModal("verifyModal");
+                renderAdminStatistics();
+                renderPendingTable();
+                renderRejectedTable();
+                showToast(`${reg.name} ditolak & masuk ke Riwayat Akun Ditolak.`, "info");
+            } catch (err) {
+                console.error("Gagal menyimpan status ditolak ke Firebase:", err);
+                showToast("Gagal memperbarui status ditolak ke Firebase.", "error");
+            }
+        });
+
         function sendStudentAccountWa(regId) {
             const reg = registrationsCache.find(r => r.id === regId);
             if (!reg) return;
@@ -2098,6 +2407,13 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
             });
 
             const url = `https://wa.me/${studentWaIntl}?text=${encodeURIComponent(msg)}`;
+            window.open(url, "_blank");
+        }
+
+        function sendRejectedApplicantWa(regId) {
+            const reg = registrationsCache.find(r => r.id === regId);
+            if (!reg) return;
+            const url = buildRejectedWaUrl(reg, reg.rejectionReason || "-");
             window.open(url, "_blank");
         }
 
@@ -2136,8 +2452,29 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
             }
         });
 
+        document.getElementById("btnDeleteAllRejected").addEventListener("click", async () => {
+            const rejectedList = registrationsCache.filter(r => r.status === "rejected");
+            if (!rejectedList.length) {
+                showToast("Belum ada data riwayat akun ditolak untuk dihapus.", "warning");
+                return;
+            }
+            const ok = await showConfirm(
+                "Hapus Semua Akun Ditolak",
+                `Yakin ingin menghapus semua (${rejectedList.length}) riwayat akun ditolak secara permanen dari Firebase?`
+            );
+            if (!ok) return;
+
+            try {
+                await deleteRegistrationsByIds(rejectedList.map(r => r.id));
+                showToast(`Semua (${rejectedList.length}) riwayat akun ditolak berhasil dihapus.`, "info");
+            } catch (err) {
+                console.error(err);
+                showToast("Gagal menghapus riwayat akun ditolak dari Firebase.", "error");
+            }
+        });
+
         /* =========================================================
-         * 10. DIRECT PDF RECAP EXPORT (Arsip Terverifikasi)
+         * 10. DIRECT PDF RECAP EXPORTS (Terverifikasi & Ditolak)
          * ========================================================= */
         document.getElementById("btnExportPdf").addEventListener("click", () => {
             const verifiedList = registrationsCache.filter(r => r.status === "verified");
@@ -2223,6 +2560,92 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
             }
         });
 
+        document.getElementById("btnExportRejectedPdf").addEventListener("click", () => {
+            const rejectedList = getSortedRejectedList();
+            if (!rejectedList.length) {
+                showToast("Belum ada data riwayat akun ditolak untuk direkap.", "warning");
+                return;
+            }
+
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                showToast("Pustaka PDF sedang dimuat atau koneksi offline. Coba lagi sebentar.", "error");
+                return;
+            }
+
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+
+                doc.setFillColor(225, 29, 72);
+                doc.rect(0, 0, 297, 26, "F");
+                doc.setFillColor(250, 204, 21);
+                doc.rect(0, 26, 297, 2.5, "F");
+
+                doc.setTextColor(255, 255, 255);
+                doc.setFontSize(16);
+                doc.setFont("helvetica", "bold");
+                doc.text(`REKAP RIWAYAT AKUN DITOLAK - ${appSettings.brandTitle}`, 14, 12);
+
+                doc.setFontSize(10);
+                doc.setFont("helvetica", "normal");
+                doc.text(`Dicetak pada: ${formatDateTime(new Date().toISOString())}  |  Total Pendaftar Ditolak: ${rejectedList.length}`, 14, 20);
+
+                const tableBody = rejectedList.map((r, idx) => [
+                    idx + 1,
+                    r.name,
+                    r.wa,
+                    r.address,
+                    r.packageName,
+                    r.pathwayName,
+                    r.rejectionReason || "-",
+                    formatDateTime(r.createdAt),
+                    formatDateTime(r.rejectedAt || r.createdAt)
+                ]);
+
+                doc.autoTable({
+                    startY: 34,
+                    head: [["No", "Nama Pendaftar", "No. WhatsApp", "Alamat Lengkap", "Paket Bimbel", "Jalur", "Alasan Ditolak", "Waktu Daftar", "Waktu Ditolak"]],
+                    body: tableBody,
+                    theme: "grid",
+                    headStyles: {
+                        fillColor: [190, 18, 60],
+                        textColor: [255, 255, 255],
+                        fontStyle: "bold",
+                        fontSize: 8.5
+                    },
+                    bodyStyles: {
+                        fontSize: 8,
+                        textColor: [30, 41, 59]
+                    },
+                    alternateRowStyles: {
+                        fillColor: [255, 241, 242]
+                    },
+                    styles: {
+                        cellPadding: 2.5,
+                        overflow: "linebreak"
+                    },
+                    columnStyles: {
+                        0: { cellWidth: 9, halign: "center" },
+                        1: { cellWidth: 32 },
+                        2: { cellWidth: 26 },
+                        3: { cellWidth: 46 },
+                        4: { cellWidth: 34 },
+                        5: { cellWidth: 24 },
+                        6: { cellWidth: 48 },
+                        7: { cellWidth: 28 },
+                        8: { cellWidth: 28 }
+                    }
+                });
+
+                const fileSafeTitle = appSettings.brandTitle.replace(/[^a-zA-Z0-9]/g, "_");
+                doc.save(`Rekap_Akun_Ditolak_${fileSafeTitle}.pdf`);
+                showToast("File PDF rekap akun ditolak berhasil dibuat & disimpan!", "success");
+            } catch (err) {
+                console.error("PDF rejected error:", err);
+                showToast("Gagal membuat file PDF rekap akun ditolak.", "error");
+            }
+        });
+
         /* =========================================================
          * 11. ADMIN SETTINGS EDITOR (Synced to Firebase Firestore)
          * ========================================================= */
@@ -2237,6 +2660,7 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
             document.getElementById("setAdminPass").value = draftSettings.adminPassword;
             document.getElementById("setWaConfirmTemplate").value = draftSettings.waConfirmTemplate;
             document.getElementById("setWaAccountTemplate").value = draftSettings.waAccountTemplate;
+            document.getElementById("setWaRejectTemplate").value = draftSettings.waRejectTemplate;
 
             renderSettingsPackages();
             renderSettingsPathways();
@@ -2279,12 +2703,17 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
             if (draftSettings) draftSettings.waAccountTemplate = e.target.value;
         });
 
+        document.getElementById("setWaRejectTemplate").addEventListener("input", (e) => {
+            if (draftSettings) draftSettings.waRejectTemplate = e.target.value;
+        });
+
         document.getElementById("btnSaveWaTemplates").addEventListener("click", async () => {
             const confirmTpl = document.getElementById("setWaConfirmTemplate").value.trim();
             const accountTpl = document.getElementById("setWaAccountTemplate").value.trim();
+            const rejectTpl = document.getElementById("setWaRejectTemplate").value.trim();
 
-            if (!confirmTpl || !accountTpl) {
-                showToast("Keterangan pesan WhatsApp tidak boleh kosong.", "warning");
+            if (!confirmTpl || !accountTpl || !rejectTpl) {
+                showToast("Semua keterangan pesan WhatsApp tidak boleh kosong.", "warning");
                 return;
             }
 
@@ -2292,9 +2721,11 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
                 const updated = structuredCloneSafe(appSettings);
                 updated.waConfirmTemplate = confirmTpl;
                 updated.waAccountTemplate = accountTpl;
+                updated.waRejectTemplate = rejectTpl;
                 await saveSettings(updated);
                 draftSettings.waConfirmTemplate = confirmTpl;
                 draftSettings.waAccountTemplate = accountTpl;
+                draftSettings.waRejectTemplate = rejectTpl;
                 showToast("Keterangan pesan WhatsApp berhasil disimpan ke Firebase!", "success");
             } catch (err) {
                 console.error(err);
@@ -2548,6 +2979,7 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
         window.openImageModal = openImageModal;
         window.openVerifyModal = openVerifyModal;
         window.sendStudentAccountWa = sendStudentAccountWa;
+        window.sendRejectedApplicantWa = sendRejectedApplicantWa;
         window.deleteApplicant = deleteApplicant;
 
         window.addEventListener("DOMContentLoaded", () => {
