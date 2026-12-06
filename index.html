@@ -188,7 +188,7 @@
                                 Nomor WhatsApp Aktif (Awalan 08) <span class="text-rose-500">*</span>
                             </label>
                             <div class="relative">
-                                <input type="tel" id="regWa" name="regWa" inputmode="numeric" required placeholder="085709631793"
+                                <input type="tel" id="regWa" name="regWa" inputmode="numeric" required placeholder="081234567890"
                                     class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-skybrand-500 focus:ring-4 focus:ring-skybrand-100 outline-none transition text-slate-800 placeholder-slate-400">
                             </div>
                             <p class="mt-1.5 text-xs text-slate-500 flex items-center gap-1">
@@ -901,9 +901,13 @@
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js";
         import {
             getFirestore,
+            initializeFirestore,
+            persistentLocalCache,
+            persistentMultipleTabManager,
             collection,
             doc,
             getDoc,
+            getDocFromServer,
             getDocs,
             setDoc,
             updateDoc,
@@ -941,7 +945,19 @@
             console.warn("Firebase Analytics tidak aktif di environment ini:", err);
         }
 
-        const db = getFirestore(app);
+        // Aktifkan persistentLocalCache agar semua write & data tersinkronisasi aman lintas refresh/tab
+        let db;
+        try {
+            db = initializeFirestore(app, {
+                localCache: persistentLocalCache({
+                    tabManager: persistentMultipleTabManager()
+                })
+            });
+        } catch (err) {
+            console.warn("Fallback ke getFirestore standar:", err);
+            db = getFirestore(app);
+        }
+
         const storage = getStorage(app);
 
         // Structured Firebase References
@@ -954,7 +970,7 @@
         const DEFAULT_SETTINGS = {
             brandTitle: "RSTC INDONESIA X TUTOR BIMBEL",
             brandSubtitle: "Portal Pendaftaran Bimbel Online Resmi",
-            adminWa: "085709631793",
+            adminWa: "081234567890",
             adminPassword: "2000",
             waConfirmTemplate:
 `Halo Admin
@@ -1025,6 +1041,8 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
         let isAdminLoggedIn = false;
         let unsubscribeSettings = null;
         let unsubscribeRegistrations = null;
+        let isSavingSettings = false;
+        let lastSavedSettingsAtMs = 0;
 
         /* =========================================================
          * 1. UTILITY & UI NOTIFICATION HELPERS
@@ -1136,9 +1154,13 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
 
         /* =========================================================
          * 2. PACKAGE QUOTA CALCULATION HELPERS
+         *    Akun yang berstatus "rejected" (ditolak) TIDAK dihitung
+         *    sehingga kuota peminat tidak terpengaruh oleh akun ditolak.
          * ========================================================= */
         function getPackageRegistrantCount(pkg) {
-            return registrationsCache.filter(r => r.packageId === pkg.id || r.packageName === pkg.name).length;
+            return registrationsCache.filter(
+                r => r.status !== "rejected" && (r.packageId === pkg.id || r.packageName === pkg.name)
+            ).length;
         }
 
         function isPackageQuotaFull(pkg) {
@@ -1148,13 +1170,21 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
         }
 
         /* =========================================================
-         * 3. FIREBASE SETTINGS & REAL-TIME SYNC
+         * 3. FIREBASE SETTINGS & REAL-TIME SYNC (PERMANENT STORAGE)
          * ========================================================= */
         function normalizeSettings(rawObj) {
             const parsed = rawObj || {};
             const pkgs = Array.isArray(parsed.packages) && parsed.packages.length
                 ? parsed.packages.map(p => ({ ...p, quota: Number(p.quota) || 0 }))
                 : structuredCloneSafe(DEFAULT_SETTINGS.packages);
+
+            const pathways = Array.isArray(parsed.pathways) && parsed.pathways.length
+                ? parsed.pathways.map(pw => ({
+                    ...pw,
+                    requirements: Array.isArray(pw.requirements) ? pw.requirements : [],
+                    uploadSlots: Array.isArray(pw.uploadSlots) ? pw.uploadSlots : []
+                }))
+                : structuredCloneSafe(DEFAULT_SETTINGS.pathways);
 
             return {
                 ...structuredCloneSafe(DEFAULT_SETTINGS),
@@ -1169,9 +1199,7 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
                     ? parsed.waRejectTemplate
                     : DEFAULT_SETTINGS.waRejectTemplate,
                 packages: pkgs,
-                pathways: Array.isArray(parsed.pathways) && parsed.pathways.length
-                    ? parsed.pathways
-                    : structuredCloneSafe(DEFAULT_SETTINGS.pathways)
+                pathways
             };
         }
 
@@ -1184,40 +1212,98 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
             }
         }
 
-        async function saveSettings(newSettings) {
-            const cleanSettings = normalizeSettings(newSettings);
-            appSettings = cleanSettings;
+        function hasSavedLocalCache() {
             try {
-                localStorage.setItem(SETTINGS_CACHE_KEY, JSON.stringify(cleanSettings));
-            } catch { /* ignore cache write issue */ }
+                return Boolean(localStorage.getItem(SETTINGS_CACHE_KEY));
+            } catch {
+                return false;
+            }
+        }
 
-            applyBrandHeader();
-            renderPackageCards();
-            renderPathwayOptions();
+        async function saveSettings(newSettings) {
+            const nowMs = Date.now();
+            const cleanSettings = normalizeSettings(newSettings);
+            cleanSettings.updatedAt = new Date(nowMs).toISOString();
+            cleanSettings.updatedAtMs = nowMs;
 
-            await setDoc(SETTINGS_DOC_REF, {
-                ...cleanSettings,
-                updatedAt: new Date().toISOString()
-            });
+            isSavingSettings = true;
+            lastSavedSettingsAtMs = nowMs;
+
+            try {
+                // Simpan secara permanen ke server Firebase Firestore terlebih dahulu
+                await setDoc(SETTINGS_DOC_REF, cleanSettings);
+
+                // Perbarui state lokal & cache hanya setelah Firebase berhasil menyimpan
+                appSettings = cleanSettings;
+                try {
+                    localStorage.setItem(SETTINGS_CACHE_KEY, JSON.stringify(cleanSettings));
+                } catch { /* ignore cache write issue */ }
+
+                applyBrandHeader();
+                renderPackageCards();
+                renderPathwayOptions();
+            } finally {
+                isSavingSettings = false;
+            }
         }
 
         function startRealtimeSettingsListener() {
             if (unsubscribeSettings) unsubscribeSettings();
 
             unsubscribeSettings = onSnapshot(SETTINGS_DOC_REF, async (snap) => {
+                // Abaikan jika saat ini sedang menyimpan agar tidak menimpa data baru
+                if (isSavingSettings) return;
+
                 if (!snap.exists()) {
+                    // PENTING: Jangan pernah menimpa Firebase dari snapshot cache!
+                    // Pastikan dulu langsung ke server Firebase apakah dokumen memang belum ada.
+                    if (snap.metadata && snap.metadata.fromCache) {
+                        return;
+                    }
                     try {
-                        await setDoc(SETTINGS_DOC_REF, {
-                            ...structuredCloneSafe(DEFAULT_SETTINGS),
-                            updatedAt: new Date().toISOString()
-                        });
+                        const serverSnap = await getDocFromServer(SETTINGS_DOC_REF);
+                        if (serverSnap.exists()) {
+                            const serverNormalized = normalizeSettings(serverSnap.data());
+                            appSettings = serverNormalized;
+                            try {
+                                localStorage.setItem(SETTINGS_CACHE_KEY, JSON.stringify(serverNormalized));
+                            } catch { /* ignore */ }
+                            applyBrandHeader();
+                            renderPackageCards();
+                            renderPathwayOptions();
+                            if (isAdminLoggedIn) renderAdminStatistics();
+                            return;
+                        }
+
+                        // Jika benar-benar belum ada di server Firebase:
+                        // Pertahankan data pengaturan cache jika pernah disimpan, atau gunakan default jika baru pertama kali
+                        const initialData = hasSavedLocalCache()
+                            ? loadCachedSettings()
+                            : structuredCloneSafe(DEFAULT_SETTINGS);
+                        initialData.updatedAt = new Date().toISOString();
+                        initialData.updatedAtMs = Date.now();
+
+                        await setDoc(SETTINGS_DOC_REF, initialData);
                     } catch (err) {
-                        console.error("Gagal menginisialisasi pengaturan default di Firebase:", err);
+                        console.error("Gagal memeriksa/menginisialisasi pengaturan di server Firebase:", err);
                     }
                     return;
                 }
 
-                appSettings = normalizeSettings(snap.data());
+                const rawData = snap.data();
+                const incomingUpdatedMs = Number(rawData.updatedAtMs) || 0;
+
+                // Jangan biarkan snapshot cache lama menimpa perubahan yang baru saja disimpan
+                if (
+                    snap.metadata &&
+                    snap.metadata.fromCache &&
+                    lastSavedSettingsAtMs > 0 &&
+                    incomingUpdatedMs < lastSavedSettingsAtMs
+                ) {
+                    return;
+                }
+
+                appSettings = normalizeSettings(rawData);
                 try {
                     localStorage.setItem(SETTINGS_CACHE_KEY, JSON.stringify(appSettings));
                 } catch { /* ignore */ }
@@ -1228,6 +1314,11 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
 
                 if (isAdminLoggedIn) {
                     renderAdminStatistics();
+                    // Sinkronkan draft pengaturan hanya jika admin sedang tidak membuka tab Pengaturan
+                    const settingsPanel = document.getElementById("tabSettings");
+                    if (settingsPanel && settingsPanel.classList.contains("hidden")) {
+                        draftSettings = structuredCloneSafe(appSettings);
+                    }
                 }
             }, (err) => {
                 console.error("Firestore settings listener error:", err);
@@ -1249,8 +1340,8 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
         function startRealtimeRegistrationsListener() {
             if (unsubscribeRegistrations) unsubscribeRegistrations();
 
-            const q = query(REGISTRATIONS_COL_REF, orderBy("createdAtMs", "desc"));
-            unsubscribeRegistrations = onSnapshot(q, (snapshot) => {
+            // Ambil seluruh koleksi lalu urutkan di client agar dokumen tanpa field tertentu tidak terlewat
+            unsubscribeRegistrations = onSnapshot(REGISTRATIONS_COL_REF, (snapshot) => {
                 const items = [];
                 snapshot.forEach((docSnap) => {
                     items.push({ id: docSnap.id, ...docSnap.data() });
@@ -1265,6 +1356,10 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
                     renderPendingTable();
                     renderVerifiedTable();
                     renderRejectedTable();
+                    const settingsPanel = document.getElementById("tabSettings");
+                    if (settingsPanel && !settingsPanel.classList.contains("hidden") && draftSettings) {
+                        renderSettingsPackages();
+                    }
                 }
             }, (err) => {
                 console.error("Firestore registrations listener error:", err);
@@ -1915,6 +2010,7 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
             const pendingList = registrationsCache.filter(r => r.status === "pending");
             const verifiedList = registrationsCache.filter(r => r.status === "verified");
             const rejectedList = registrationsCache.filter(r => r.status === "rejected");
+            const activeTotal = registrationsCache.filter(r => r.status !== "rejected").length;
 
             document.getElementById("statTotal").textContent = total;
             document.getElementById("statPending").textContent = pendingList.length;
@@ -1938,7 +2034,7 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
                 ).join("");
             }
 
-            // Package Bars with Quota Progress
+            // Package Bars with Quota Progress (Akun ditolak tidak mempengaruhi kuota peminat)
             const barsContainer = document.getElementById("statPackageBars");
             barsContainer.innerHTML = "";
             let topPkgName = "-";
@@ -1956,7 +2052,7 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
 
                 const pct = quotaLimit > 0
                     ? Math.min(100, Math.round((count / quotaLimit) * 100))
-                    : (total > 0 ? Math.round((count / total) * 100) : 0);
+                    : (activeTotal > 0 ? Math.round((count / activeTotal) * 100) : 0);
 
                 const quotaLabel = quotaLimit > 0
                     ? `${count} / ${quotaLimit} ${isFull ? "(PENUH)" : ""}`
@@ -2380,10 +2476,11 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
                 reg.rejectedAtMs = rejectedAtMs;
 
                 closeModal("verifyModal");
+                renderPackageCards();
                 renderAdminStatistics();
                 renderPendingTable();
                 renderRejectedTable();
-                showToast(`${reg.name} ditolak & masuk ke Riwayat Akun Ditolak.`, "info");
+                showToast(`${reg.name} ditolak, masuk Riwayat Akun Ditolak & kuota paket diperbarui.`, "info");
             } catch (err) {
                 console.error("Gagal menyimpan status ditolak ke Firebase:", err);
                 showToast("Gagal memperbarui status ditolak ke Firebase.", "error");
@@ -2647,9 +2744,25 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
         });
 
         /* =========================================================
-         * 11. ADMIN SETTINGS EDITOR (Synced to Firebase Firestore)
+         * 11. ADMIN SETTINGS EDITOR (Synced Permanently to Firebase)
          * ========================================================= */
         let draftSettings = null;
+
+        function setButtonSavingState(btnEl, isLoading, loadingText = "Menyimpan ke Firebase...") {
+            if (!btnEl) return;
+            if (isLoading) {
+                btnEl.dataset.originalText = btnEl.textContent;
+                btnEl.disabled = true;
+                btnEl.classList.add("opacity-70", "cursor-wait");
+                btnEl.textContent = loadingText;
+            } else {
+                btnEl.disabled = false;
+                btnEl.classList.remove("opacity-70", "cursor-wait");
+                if (btnEl.dataset.originalText) {
+                    btnEl.textContent = btnEl.dataset.originalText;
+                }
+            }
+        }
 
         function renderSettingsTab() {
             draftSettings = structuredCloneSafe(appSettings);
@@ -2666,7 +2779,22 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
             renderSettingsPathways();
         }
 
-        document.getElementById("btnSaveGeneralSettings").addEventListener("click", async () => {
+        // Sinkronkan input Identitas & Keamanan ke draftSettings secara langsung saat diketik
+        document.getElementById("setBrandTitle").addEventListener("input", (e) => {
+            if (draftSettings) draftSettings.brandTitle = e.target.value;
+        });
+        document.getElementById("setBrandSubtitle").addEventListener("input", (e) => {
+            if (draftSettings) draftSettings.brandSubtitle = e.target.value;
+        });
+        document.getElementById("setAdminWa").addEventListener("input", (e) => {
+            if (draftSettings) draftSettings.adminWa = e.target.value;
+        });
+        document.getElementById("setAdminPass").addEventListener("input", (e) => {
+            if (draftSettings) draftSettings.adminPassword = e.target.value;
+        });
+
+        document.getElementById("btnSaveGeneralSettings").addEventListener("click", async (e) => {
+            const btn = e.currentTarget;
             const title = document.getElementById("setBrandTitle").value.trim();
             const subtitle = document.getElementById("setBrandSubtitle").value.trim();
             const wa = document.getElementById("setAdminWa").value.trim();
@@ -2677,6 +2805,7 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
                 return;
             }
 
+            setButtonSavingState(btn, true);
             try {
                 const updated = structuredCloneSafe(appSettings);
                 updated.brandTitle = title;
@@ -2684,14 +2813,18 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
                 updated.adminWa = wa;
                 updated.adminPassword = pass;
                 await saveSettings(updated);
-                draftSettings.brandTitle = title;
-                draftSettings.brandSubtitle = subtitle;
-                draftSettings.adminWa = wa;
-                draftSettings.adminPassword = pass;
-                showToast("Identitas & pengaturan keamanan berhasil disimpan ke Firebase!", "success");
+                if (draftSettings) {
+                    draftSettings.brandTitle = title;
+                    draftSettings.brandSubtitle = subtitle;
+                    draftSettings.adminWa = wa;
+                    draftSettings.adminPassword = pass;
+                }
+                showToast("Identitas & pengaturan keamanan berhasil disimpan permanen ke Firebase!", "success");
             } catch (err) {
                 console.error(err);
-                showToast("Gagal menyimpan pengaturan ke Firebase.", "error");
+                showToast("Gagal menyimpan pengaturan ke Firebase. Periksa koneksi internet Anda.", "error");
+            } finally {
+                setButtonSavingState(btn, false);
             }
         });
 
@@ -2707,7 +2840,8 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
             if (draftSettings) draftSettings.waRejectTemplate = e.target.value;
         });
 
-        document.getElementById("btnSaveWaTemplates").addEventListener("click", async () => {
+        document.getElementById("btnSaveWaTemplates").addEventListener("click", async (e) => {
+            const btn = e.currentTarget;
             const confirmTpl = document.getElementById("setWaConfirmTemplate").value.trim();
             const accountTpl = document.getElementById("setWaAccountTemplate").value.trim();
             const rejectTpl = document.getElementById("setWaRejectTemplate").value.trim();
@@ -2717,19 +2851,24 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
                 return;
             }
 
+            setButtonSavingState(btn, true);
             try {
                 const updated = structuredCloneSafe(appSettings);
                 updated.waConfirmTemplate = confirmTpl;
                 updated.waAccountTemplate = accountTpl;
                 updated.waRejectTemplate = rejectTpl;
                 await saveSettings(updated);
-                draftSettings.waConfirmTemplate = confirmTpl;
-                draftSettings.waAccountTemplate = accountTpl;
-                draftSettings.waRejectTemplate = rejectTpl;
-                showToast("Keterangan pesan WhatsApp berhasil disimpan ke Firebase!", "success");
+                if (draftSettings) {
+                    draftSettings.waConfirmTemplate = confirmTpl;
+                    draftSettings.waAccountTemplate = accountTpl;
+                    draftSettings.waRejectTemplate = rejectTpl;
+                }
+                showToast("Keterangan pesan WhatsApp berhasil disimpan permanen ke Firebase!", "success");
             } catch (err) {
                 console.error(err);
-                showToast("Gagal menyimpan template WA ke Firebase.", "error");
+                showToast("Gagal menyimpan template WA ke Firebase. Periksa koneksi internet Anda.", "error");
+            } finally {
+                setButtonSavingState(btn, false);
             }
         });
 
@@ -2938,7 +3077,26 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
             renderSettingsPathways();
         });
 
-        document.getElementById("btnSaveAllConfig").addEventListener("click", async () => {
+        document.getElementById("btnSaveAllConfig").addEventListener("click", async (e) => {
+            const btn = e.currentTarget;
+
+            // Sinkronkan juga seluruh field Identitas & Template WA yang sedang tampil agar tidak tertimpa nilai lama
+            const titleVal = document.getElementById("setBrandTitle").value.trim();
+            const subtitleVal = document.getElementById("setBrandSubtitle").value.trim();
+            const waVal = document.getElementById("setAdminWa").value.trim();
+            const passVal = document.getElementById("setAdminPass").value.trim();
+            const confirmTplVal = document.getElementById("setWaConfirmTemplate").value.trim();
+            const accountTplVal = document.getElementById("setWaAccountTemplate").value.trim();
+            const rejectTplVal = document.getElementById("setWaRejectTemplate").value.trim();
+
+            if (titleVal) draftSettings.brandTitle = titleVal;
+            draftSettings.brandSubtitle = subtitleVal;
+            if (waVal) draftSettings.adminWa = waVal;
+            if (passVal) draftSettings.adminPassword = passVal;
+            if (confirmTplVal) draftSettings.waConfirmTemplate = confirmTplVal;
+            if (accountTplVal) draftSettings.waAccountTemplate = accountTplVal;
+            if (rejectTplVal) draftSettings.waRejectTemplate = rejectTplVal;
+
             if (draftSettings.packages.some(p => !p.name.trim())) {
                 showToast("Nama paket bimbel tidak boleh ada yang kosong.", "warning");
                 return;
@@ -2947,13 +3105,19 @@ Silakan simpan informasi ini dengan baik. Selamat belajar dan sukses selalu!`,
                 showToast("Nama pilihan jalur tidak boleh ada yang kosong.", "warning");
                 return;
             }
+
+            setButtonSavingState(btn, true);
             try {
                 await saveSettings(structuredCloneSafe(draftSettings));
                 renderAdminStatistics();
-                showToast("Semua perubahan paket, kuota, jalur & syarat berhasil disimpan ke Firebase!", "success");
+                renderSettingsPackages();
+                renderSettingsPathways();
+                showToast("Semua perubahan paket, kuota, jalur & syarat berhasil disimpan permanen ke Firebase!", "success");
             } catch (err) {
                 console.error(err);
-                showToast("Gagal menyimpan perubahan ke Firebase.", "error");
+                showToast("Gagal menyimpan perubahan ke Firebase. Periksa koneksi internet Anda.", "error");
+            } finally {
+                setButtonSavingState(btn, false);
             }
         });
 
